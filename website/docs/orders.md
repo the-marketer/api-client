@@ -199,15 +199,15 @@ Updates the status of an existing order. Uses **POST** `/update_order_status` wi
 
 **Errors**
 
-- Unknown `order_number`: the platform answers 404 and the client throws `OrderNotFoundException` (a `NotFoundException`) with the message `Order not found.`
+- Unknown `order_number`: the platform answers 404 and the client throws `NotFoundException` with the message `Order not found.`
 - Invalid fields: 422, thrown as `ApiException` (code 422).
 
 ```php
-use TheMarketer\ApiClient\Exception\OrderNotFoundException;
+use TheMarketer\ApiClient\Exception\NotFoundException;
 
 try {
     $ordersApi->updateOrderStatus('1001', 'shipped');
-} catch (OrderNotFoundException $e) {
+} catch (NotFoundException $e) {
     // the order was never sent with saveOrder()
 }
 ```

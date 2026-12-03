@@ -20,7 +20,7 @@ use TheMarketer\ApiClient\DTO\Events\ViewHomepageEvent;
 use TheMarketer\ApiClient\DTO\Events\ViewProductEvent;
 use TheMarketer\ApiClient\DTO\Events\WishlistEvent;
 use TheMarketer\ApiClient\Exception\ApiException;
-use TheMarketer\ApiClient\Exception\CustomerNotFoundException;
+use TheMarketer\ApiClient\Exception\NotFoundException;
 use TheMarketer\ApiClient\Exception\MethodNotAllowedException;
 use TheMarketer\ApiClient\Exception\UnauthorizedException;
 use TheMarketer\ApiClient\Exception\ValidationException;
@@ -32,7 +32,7 @@ class EventsApi extends AbstractApi
      * @return array<string, mixed>
      *
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException

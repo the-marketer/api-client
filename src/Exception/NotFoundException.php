@@ -8,8 +8,8 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Base for every 404 the client throws. Catch it to handle any "not found" answer; catch a subclass
- * ({@see CustomerNotFoundException}, {@see OrderNotFoundException}) to handle one kind.
+ * Thrown when the API responds with 404, whatever was not found (a customer, a subscriber, an order, …);
+ * the message is the platform's (e.g. `Order not found.`).
  */
 class NotFoundException extends RuntimeException
 {
@@ -19,11 +19,6 @@ class NotFoundException extends RuntimeException
         ?Throwable $previous = null,
     )
     {
-        parent::__construct($message !== '' ? $message : static::defaultMessage(), $code, $previous);
-    }
-
-    protected static function defaultMessage(): string
-    {
-        return 'Not found';
+        parent::__construct($message !== '' ? $message : 'Not found', $code, $previous);
     }
 }

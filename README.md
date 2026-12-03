@@ -168,7 +168,7 @@ Details about parameters: the files in `src/Api/*Api.php` and `src/DTO/**`. The 
 | Status | Exception |
 |--------|----------|
 | **401** | `UnauthorizedException` |
-| **404** | `CustomerNotFoundException` (`OrderNotFoundException` from `updateOrderStatus`); both extend `NotFoundException` |
+| **404** | `NotFoundException` |
 | **405** | `MethodNotAllowedException` |
 | Other errors | `ApiException` (uses the code and message from the response; the message is extracted from the JSON `message` when present) |
 

@@ -11,7 +11,7 @@ use TheMarketer\ApiClient\DTO\Account\AllowedDomain;
 use TheMarketer\ApiClient\DTO\Account\EmailSettings;
 use TheMarketer\ApiClient\DTO\Account\ShopifyWebhooks;
 use TheMarketer\ApiClient\Exception\ApiException;
-use TheMarketer\ApiClient\Exception\CustomerNotFoundException;
+use TheMarketer\ApiClient\Exception\NotFoundException;
 use TheMarketer\ApiClient\Exception\MethodNotAllowedException;
 use TheMarketer\ApiClient\Exception\UnauthorizedException;
 use TheMarketer\ApiClient\Exception\ValidationException;
@@ -33,7 +33,7 @@ class AccountApi extends AbstractApi
      * @return array<string, mixed>
      *
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -51,7 +51,7 @@ class AccountApi extends AbstractApi
      * @return list<string>
      *
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -73,7 +73,7 @@ class AccountApi extends AbstractApi
      *
      * @throws ValidationException the value is not a valid host (checked before the request, as the platform does)
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws JsonException
@@ -94,7 +94,7 @@ class AccountApi extends AbstractApi
      *
      * @throws ValidationException the value is not a valid host
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws JsonException
@@ -115,7 +115,7 @@ class AccountApi extends AbstractApi
      * @return array<string, mixed>
      *
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -133,7 +133,7 @@ class AccountApi extends AbstractApi
      * @return array<string, int>
      *
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -156,7 +156,7 @@ class AccountApi extends AbstractApi
      *
      * @throws ApiException 503 when the records are temporarily unavailable
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ValidationException
      * @throws JsonException
@@ -175,7 +175,7 @@ class AccountApi extends AbstractApi
      * Any other error is thrown.
      *
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -214,7 +214,7 @@ class AccountApi extends AbstractApi
      *
      * @throws ValidationException
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws JsonException
@@ -244,7 +244,7 @@ class AccountApi extends AbstractApi
      *
      * @throws ValidationException
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws JsonException

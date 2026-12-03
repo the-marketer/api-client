@@ -20,7 +20,7 @@ use TheMarketer\ApiClient\DTO\Subscribers\SubscriberValidator;
 use TheMarketer\ApiClient\DTO\Subscribers\UnsubscribedEmails;
 use TheMarketer\ApiClient\DTO\Subscribers\UpdateTags;
 use TheMarketer\ApiClient\Exception\ApiException;
-use TheMarketer\ApiClient\Exception\CustomerNotFoundException;
+use TheMarketer\ApiClient\Exception\NotFoundException;
 use TheMarketer\ApiClient\Exception\MethodNotAllowedException;
 use TheMarketer\ApiClient\Exception\UnauthorizedException;
 use TheMarketer\ApiClient\Exception\ValidationException;
@@ -31,7 +31,7 @@ class SubscribersApi extends AbstractApi
      * @return array<string, mixed>
      *
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -47,7 +47,7 @@ class SubscribersApi extends AbstractApi
 
     /**
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -68,7 +68,7 @@ class SubscribersApi extends AbstractApi
      * @return array<string, mixed>
      *
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -89,7 +89,7 @@ class SubscribersApi extends AbstractApi
      * @return array<string, mixed>
      *
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -110,7 +110,7 @@ class SubscribersApi extends AbstractApi
      * @return array<string, mixed>
      *
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -132,7 +132,7 @@ class SubscribersApi extends AbstractApi
      * @return array{data: list<array<string, mixed>>, total: int, current_page: int, per_page: int}
      *
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -153,7 +153,7 @@ class SubscribersApi extends AbstractApi
      * @return array<string, int>
      *
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -171,7 +171,7 @@ class SubscribersApi extends AbstractApi
      * @param array<string, mixed> $payload
      *
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -187,7 +187,7 @@ class SubscribersApi extends AbstractApi
 
     /**
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -216,7 +216,7 @@ class SubscribersApi extends AbstractApi
      * @return array<string, mixed>
      *
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -239,7 +239,7 @@ class SubscribersApi extends AbstractApi
      * @return array<string, mixed>
      *
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -259,7 +259,7 @@ class SubscribersApi extends AbstractApi
      * @return array<string, mixed>
      *
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -280,7 +280,7 @@ class SubscribersApi extends AbstractApi
      * @return array<string, mixed>
      *
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -316,7 +316,7 @@ class SubscribersApi extends AbstractApi
      * @return array<string, mixed>
      *
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -358,7 +358,7 @@ class SubscribersApi extends AbstractApi
      * @return array{result: bool, outcome: string}
      *
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException

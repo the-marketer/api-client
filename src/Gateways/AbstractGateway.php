@@ -11,7 +11,7 @@ use Psr\Http\Message\ResponseInterface;
 use TheMarketer\ApiClient\Common\Config;
 use TheMarketer\ApiClient\Common\GuzzleRetryHandlerStackFactory;
 use TheMarketer\ApiClient\Exception\ApiException;
-use TheMarketer\ApiClient\Exception\CustomerNotFoundException;
+use TheMarketer\ApiClient\Exception\NotFoundException;
 use TheMarketer\ApiClient\Exception\MethodNotAllowedException;
 use TheMarketer\ApiClient\Exception\UnauthorizedException;
 use TheMarketer\ApiClient\Exception\ValidationException;
@@ -44,7 +44,7 @@ abstract class AbstractGateway
      * @throws GuzzleException
      * @throws ValidationException
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws JsonException
@@ -58,7 +58,7 @@ abstract class AbstractGateway
      * @throws GuzzleException
      * @throws ValidationException
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws JsonException
@@ -72,7 +72,7 @@ abstract class AbstractGateway
      * @throws GuzzleException
      * @throws ValidationException
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws JsonException
@@ -86,7 +86,7 @@ abstract class AbstractGateway
      * @throws GuzzleException
      * @throws ValidationException
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws JsonException
@@ -100,7 +100,7 @@ abstract class AbstractGateway
      * @throws GuzzleException
      * @throws ValidationException
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws JsonException
@@ -139,7 +139,7 @@ abstract class AbstractGateway
      * @throws GuzzleException
      * @throws ValidationException
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws JsonException
@@ -164,7 +164,7 @@ abstract class AbstractGateway
 
     /**
      * @throws UnauthorizedException
-     * @throws CustomerNotFoundException
+     * @throws NotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      */
@@ -179,7 +179,7 @@ abstract class AbstractGateway
 
         match ($status) {
             401 => throw new UnauthorizedException($message),
-            404 => throw new CustomerNotFoundException($message),
+            404 => throw new NotFoundException($message),
             405 => throw new MethodNotAllowedException($message),
             default => throw new ApiException($message, $status),
         };
