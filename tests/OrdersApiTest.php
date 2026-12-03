@@ -412,25 +412,23 @@ final class OrdersApiTest extends TestCase
         ]));
     }
 
-    public function testSaveOrderRejectsUnknownKeysOnOrderAndLine(): void
+    /**
+     * @throws GuzzleException
+     * @throws \JsonException
+     */
+    public function testSaveOrderDropsUnknownKeysOnOrderAndLine(): void
     {
         [$api, $container] = $this->apiWithMockResponses(new Response(200, [], 'true'));
 
-        try {
-            $api->saveOrder($this->minimalOrder([['product_id' => 7, 'price' => 10, 'quantity' => 1]], ['foo' => 1, 'bar' => 2]));
-            $this->fail('An unknown order key must throw.');
-        } catch (ValidationException $e) {
-            $this->assertSame('unknown field(s): foo, bar', $e->getMessage());
-        }
+        $api->saveOrder($this->minimalOrder(
+            [['product_id' => 7, 'price' => 10, 'quantity' => 1, 'colour' => 'red']],
+            ['foo' => 1, 'bar' => 2],
+        ));
 
-        try {
-            $api->saveOrder($this->minimalOrder([['product_id' => 7, 'price' => 10, 'quantity' => 1, 'colour' => 'red']]));
-            $this->fail('An unknown line key must throw.');
-        } catch (ValidationException $e) {
-            $this->assertSame('unknown field(s): colour', $e->getMessage());
-        }
-
-        $this->assertSame([], $container->requests);
+        $body = json_decode((string) $this->lastRequest($container)->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        $this->assertArrayNotHasKey('foo', $body);
+        $this->assertArrayNotHasKey('bar', $body);
+        $this->assertArrayNotHasKey('colour', $body['products'][0]);
     }
 
     /**

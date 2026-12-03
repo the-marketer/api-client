@@ -36,7 +36,7 @@ Adds or updates a subscriber via the **synchronous** endpoint (`/add_subscriber_
 
   - `source` (`?string`): `connector` = the change comes from the Shopify connector and is not sent back to the webhooks the connector provisioned (no echo); other account webhooks still fire
 
-Empty values are left out of the body (except `pretend_double_opt_in_is=0`). A key not listed here throws `ValidationException` (`unknown field(s): …`).
+Empty values are left out of the body (except `pretend_double_opt_in_is=0`). A key not listed here is ignored (not sent).
 
 **Response**
 
