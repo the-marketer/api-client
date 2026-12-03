@@ -200,7 +200,7 @@ final class SubscribersApiTest extends TestCase
     {
         [$api] = $this->apiWithMockResponses();
 
-        $this->expectException(\TheMarketer\ApiClient\Exception\ValidationException::class);
+        $this->expectException(\TypeError::class);
 
         /** @noinspection PhpParamsInspection */
         /** @phpstan-ignore-next-line */
@@ -215,7 +215,7 @@ final class SubscribersApiTest extends TestCase
     {
         [$api] = $this->apiWithMockResponses();
 
-        $this->expectException(\TheMarketer\ApiClient\Exception\ValidationException::class);
+        $this->expectException(\TypeError::class);
 
         $api->addSubscriberBulk([
             ['email' => 'a@x.com', 'attributes' => 'not-array'],

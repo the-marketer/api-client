@@ -24,9 +24,7 @@ class AddSubscriberBulk extends AbstractPayload
     public static function validateAndCreate(array $data): static
     {
         $rows = array_map(
-            fn(mixed $item) => SubscriberValidator::validateAndCreate(
-                is_array($item) ? $item : throw new ValidationException('Each subscriber must be an array.'),
-            ),
+            fn(array $item) => SubscriberValidator::validateAndCreate($item),
             $data['subscribers'] ?? [],
         );
 

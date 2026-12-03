@@ -148,7 +148,7 @@ final class EventsApiTest extends TestCase
     {
         [$api] = $this->apiWithMockResponses();
 
-        $this->expectException(\TheMarketer\ApiClient\Exception\ValidationException::class);
+        $this->expectException(\ArgumentCountError::class);
 
         $payload = $this->validSendCustomEventPayload();
         unset($payload['event']);

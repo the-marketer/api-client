@@ -392,8 +392,8 @@ final class OrdersApiTest extends TestCase
     {
         [$api] = $this->apiWithMockResponses();
 
-        $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage('id');
+        $this->expectException(\ArgumentCountError::class);
+        $this->expectExceptionMessage('$id');
 
         $api->saveOrder($this->minimalOrder([
             ['product_id' => 7, 'price' => 10, 'quantity' => 1, 'variation' => ['sku' => 'S']],

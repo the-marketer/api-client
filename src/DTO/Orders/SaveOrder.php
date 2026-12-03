@@ -8,7 +8,6 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use TheMarketer\ApiClient\Common\AbstractPayload;
 use TheMarketer\ApiClient\Common\PayloadArrayNormalizer;
-use TheMarketer\ApiClient\Exception\ValidationException;
 
 class SaveOrder extends AbstractPayload
 {
@@ -91,9 +90,7 @@ class SaveOrder extends AbstractPayload
             $data['currency'] = null;
         }
         $data['products'] = array_map(
-            static fn(mixed $item): SaveOrderProductLine => SaveOrderProductLine::validateAndCreate(
-                is_array($item) ? $item : throw new ValidationException('Each product must be an array.'),
-            ),
+            static fn(array $item): SaveOrderProductLine => SaveOrderProductLine::validateAndCreate($item),
             $data['products'] ?? [],
         );
 

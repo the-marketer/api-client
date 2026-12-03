@@ -216,7 +216,7 @@ final class ProductsApiTest extends TestCase
     {
         [$api] = $this->apiWithMockResponses();
 
-        $this->expectException(\TheMarketer\ApiClient\Exception\ValidationException::class);
+        $this->expectException(\ArgumentCountError::class);
 
         $payload = $this->minimalCreateProductPayload();
         unset($payload['sku']);

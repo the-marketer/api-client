@@ -162,7 +162,7 @@ final class CouponsApiTest extends TestCase
     {
         [$api] = $this->apiWithMockResponses();
 
-        $this->expectException(\TheMarketer\ApiClient\Exception\ValidationException::class);
+        $this->expectException(\ArgumentCountError::class);
 
         $payload = $this->validSavePayload();
         unset($payload['expiration_date']);

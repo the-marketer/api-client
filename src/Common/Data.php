@@ -26,10 +26,10 @@ abstract class Data
     }
 
     /**
-     * `new static(...$data)` keeping only constructor parameters, with readable type errors; no validation.
+     * `new static(...$data)` keeping only constructor parameters; no validation.
      * DTOs that override {@see validateAndCreate()} build through this so they share the same rules.
-     *
-     * @throws ValidationException
+     * A value of the wrong type, or a missing required key, throws PHP's own {@see \TypeError}
+     * ({@see \ArgumentCountError}), as before 0.2.0.
      */
     protected static function construct(array $data): static
     {
@@ -39,24 +39,7 @@ abstract class Data
         );
         $data = array_intersect_key($data, array_flip($params));
 
-        try {
-            return new static(...$data);
-        } catch (\TypeError $e) {
-            throw new ValidationException(self::readableTypeError($e->getMessage()), 400, $e);
-        }
-    }
-
-    /** `X::__construct(): Argument #1 ($number) must be of type int, array given, called in …` → `number: must be of type int, array given.` */
-    private static function readableTypeError(string $message): string
-    {
-        if (preg_match('/\(\$(\w+)\) not passed/', $message, $m)) {
-            return $m[1] . ': This value is required.';
-        }
-        if (preg_match('/\(\$(\w+)\) must be of type ([^,]+), (\S+) given/', $message, $m)) {
-            return $m[1] . ': must be of type ' . $m[2] . ', ' . $m[3] . ' given.';
-        }
-
-        return $message;
+        return new static(...$data);
     }
 
     protected function validate(): void

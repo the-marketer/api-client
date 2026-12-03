@@ -322,7 +322,7 @@ final class ReportsApiTest extends TestCase
     {
         [$api] = $this->apiWithMockResponses();
 
-        $this->expectException(\TheMarketer\ApiClient\Exception\ValidationException::class);
+        $this->expectException(\ArgumentCountError::class);
 
         $api->getEmailCampaigns([
             'type' => 'sent',
