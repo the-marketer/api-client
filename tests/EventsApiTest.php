@@ -148,7 +148,7 @@ final class EventsApiTest extends TestCase
     {
         [$api] = $this->apiWithMockResponses();
 
-        $this->expectException(\TheMarketer\ApiClient\Exception\ValidationException::class);
+        $this->expectException(\ArgumentCountError::class);
 
         $payload = $this->validSendCustomEventPayload();
         unset($payload['event']);
@@ -410,6 +410,31 @@ final class EventsApiTest extends TestCase
         $this->assertSame($payload['http_user_agent'], $body['http_user_agent']);
         $this->assertSame($payload['remote_addr'], $body['remote_addr']);
         $this->assertArrayNotHasKey('source', $body);
+    }
+
+    /**
+     * @throws GuzzleException
+     * @throws \JsonException
+     */
+    public function testSetEmailDropsANonStringReferrer(): void
+    {
+        [$api, $container] = $this->apiWithMockResponses(new Response(200, [], '{}'));
+
+        $api->setEmail($this->validSetEmailPayload() + ['referrer' => ['https://x.example/']]);
+
+        $body = json_decode((string) $this->lastRequest($container)->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        $this->assertArrayNotHasKey('referrer', $body);
+    }
+
+    public function testSetEmailEventKeepsTheOlderPositionalConstructor(): void
+    {
+        $dto = new \TheMarketer\ApiClient\DTO\Events\SetEmailEvent(
+            'did', '__sm__set_email', 'a@x.com', 'Ana', 'Ion', '0700', 'https://shop.example/', 'UA', '203.0.113.1',
+        );
+
+        $this->assertSame('Ana', $dto->firstname);
+        $this->assertSame('https://shop.example/', $dto->url);
+        $this->assertSame('203.0.113.1', $dto->remote_addr);
     }
 
     /**

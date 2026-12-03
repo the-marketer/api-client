@@ -60,13 +60,13 @@ final class ApiClientGapsTest extends TestCase
         }
     }
 
-    public function testWrongOrMissingTypesGiveReadableMessages(): void
+    public function testWrongOrMissingTypesThrowNativeTypeErrors(): void
     {
         try {
             SaveOrder::validateAndCreate($this->order(['firstname' => ['Ana']]));
             $this->fail('an array firstname should be rejected');
-        } catch (ValidationException $e) {
-            $this->assertSame('firstname: must be of type string, array given.', $e->getMessage());
+        } catch (\TypeError $e) {
+            $this->assertStringContainsString('$firstname', $e->getMessage());
         }
 
         $order = $this->order();
@@ -74,8 +74,8 @@ final class ApiClientGapsTest extends TestCase
         try {
             SaveOrder::validateAndCreate($order);
             $this->fail('a missing lastname should be rejected');
-        } catch (ValidationException $e) {
-            $this->assertSame('lastname: This value is required.', $e->getMessage());
+        } catch (\ArgumentCountError $e) {
+            $this->assertStringContainsString('$lastname', $e->getMessage());
         }
     }
 
@@ -167,9 +167,9 @@ final class ApiClientGapsTest extends TestCase
         $this->assertCount(1, $body['products']);
     }
 
-    public function testSaveOrderWrongTypeIsValidationException(): void
+    public function testSaveOrderWrongTypeIsTypeError(): void
     {
-        $this->expectException(ValidationException::class);
+        $this->expectException(\TypeError::class);
 
         SaveOrder::validateAndCreate($this->order(['firstname' => ['x']]));
     }

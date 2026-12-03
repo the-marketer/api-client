@@ -239,4 +239,99 @@ final class CampaignsApiTest extends TestCase
 
         $api->getLatestCampaign(0);
     }
+
+    /**
+     * @throws GuzzleException
+     * @throws \JsonException
+     */
+    public function testListSendsFiltersAsObjectAndPageLimitAsInts(): void
+    {
+        [$api, $container] = $this->apiWithMockResponses(new Response(200, [], '{"data":[]}'));
+
+        $api->list([
+            'filters' => ['status' => ['scheduled'], 'send_at_from' => '2026-11-01', 'send_at_to' => '2026-11-30'],
+            'page' => '2',
+            'limit' => 50,
+        ]);
+
+        $request = $this->lastRequest($container);
+        $this->assertStringContainsString('"filters":{', (string) $request->getBody());
+        $body = json_decode((string) $request->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        $this->assertSame([
+            'page' => 2,
+            'limit' => 50,
+            'filters' => ['status' => ['scheduled'], 'send_at_from' => '2026-11-01', 'send_at_to' => '2026-11-30'],
+        ], $body);
+    }
+
+    /**
+     * @throws GuzzleException
+     * @throws \JsonException
+     */
+    public function testListDecodesJsonStringFilters(): void
+    {
+        [$api, $container] = $this->apiWithMockResponses(new Response(200, [], '{"data":[]}'));
+
+        $api->list(['filters' => '{"type":"email","search":"Spring"}']);
+
+        $body = json_decode((string) $this->lastRequest($container)->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        $this->assertSame(['filters' => ['type' => 'email', 'search' => 'Spring']], $body);
+    }
+
+    /**
+     * @throws GuzzleException
+     * @throws \JsonException
+     */
+    public function testListMovesTopLevelSearchIntoFilters(): void
+    {
+        [$api, $container] = $this->apiWithMockResponses(new Response(200, [], '{"data":[]}'));
+
+        $api->list(['search' => 'Spring', 'type' => 'sms', 'filters' => ['type' => 'email']]);
+
+        $body = json_decode((string) $this->lastRequest($container)->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        $this->assertSame(['filters' => ['type' => 'email', 'search' => 'Spring']], $body);
+    }
+
+    public function testListDropsFiltersThatAreNotJson(): void
+    {
+        [$api, $container] = $this->apiWithMockResponses(new Response(200, [], '{}'));
+
+        $api->list(['filters' => '{not json', 'type' => 'email']);
+
+        $this->assertSame(['filters' => ['type' => 'email']], json_decode((string) $this->lastRequest($container)->getBody(), true, 512, JSON_THROW_ON_ERROR));
+    }
+
+    public function testListDropsListFilters(): void
+    {
+        [$api, $container] = $this->apiWithMockResponses(new Response(200, [], '{}'));
+
+        $api->list(['filters' => ['scheduled'], 'page' => 1]);
+
+        $this->assertSame(['page' => 1], json_decode((string) $this->lastRequest($container)->getBody(), true, 512, JSON_THROW_ON_ERROR));
+    }
+
+    public function testListSendsANonNumericPageAsGiven(): void
+    {
+        [$api, $container] = $this->apiWithMockResponses(new Response(200, [], '{}'));
+
+        $api->list(['page' => 'two']);
+
+        $this->assertSame(['page' => 'two'], json_decode((string) $this->lastRequest($container)->getBody(), true, 512, JSON_THROW_ON_ERROR));
+    }
+
+    public function testListSendsZeroLimitAsGiven(): void
+    {
+        [$api, $container] = $this->apiWithMockResponses(new Response(200, [], '{}'));
+
+        $api->list(['limit' => '0']);
+
+        $this->assertSame(['limit' => 0], json_decode((string) $this->lastRequest($container)->getBody(), true, 512, JSON_THROW_ON_ERROR));
+    }
+
+    public function testListCampaignKeepsTheOlderStringConstructor(): void
+    {
+        $dto = new \TheMarketer\ApiClient\DTO\Campaigns\ListCampaign('{"type":"email"}', null, null, null, '2', '10');
+
+        $this->assertSame(['page' => 2, 'limit' => 10, 'filters' => ['type' => 'email']], $dto->toApiPayload());
+    }
 }

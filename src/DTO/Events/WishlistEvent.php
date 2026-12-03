@@ -14,6 +14,9 @@ use TheMarketer\ApiClient\Exception\ValidationException;
  */
 class WishlistEvent extends AbstractPayload
 {
+    /** Added after the first release: an invalid value is dropped, see {@see \TheMarketer\ApiClient\Common\Data::LENIENT_FIELDS}. */
+    protected const LENIENT_FIELDS = ['referrer'];
+
     public function __construct(
         #[Assert\NotBlank]
         #[Assert\Type('string')]

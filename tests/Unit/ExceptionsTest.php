@@ -6,8 +6,8 @@ namespace Tests\Unit;
 
 use PHPUnit\Framework\TestCase as PHPUnitTestCase;
 use TheMarketer\ApiClient\Exception\ApiException;
-use TheMarketer\ApiClient\Exception\CustomerNotFoundException;
 use TheMarketer\ApiClient\Exception\MethodNotAllowedException;
+use TheMarketer\ApiClient\Exception\NotFoundException;
 use TheMarketer\ApiClient\Exception\UnauthorizedException;
 use TheMarketer\ApiClient\Exception\ValidationException;
 
@@ -36,11 +36,13 @@ final class ExceptionsTest extends PHPUnitTestCase
         $this->assertSame(401, $e->getCode());
     }
 
-    public function testCustomerNotFoundException(): void
+    public function testNotFoundException(): void
     {
-        $e = new CustomerNotFoundException('missing', 404);
+        $e = new NotFoundException('missing');
 
         $this->assertSame(404, $e->getCode());
+        $this->assertSame('missing', $e->getMessage());
+        $this->assertSame('Not found', (new NotFoundException())->getMessage());
     }
 
     public function testMethodNotAllowedException(): void

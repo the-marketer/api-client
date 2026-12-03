@@ -11,7 +11,7 @@ class UpdateOrderStatus extends AbstractPayload
 {
     public function __construct(
         #[Assert\NotBlank]
-        public string $order_number,
+        public int|string $order_number,
         #[Assert\NotBlank]
         public string $order_status,
     ) {}

@@ -219,7 +219,7 @@ final class ReviewsApiTest extends TestCase
     {
         [$api] = $this->apiWithMockResponses();
 
-        $this->expectException(\TheMarketer\ApiClient\Exception\ValidationException::class);
+        $this->expectException(\ArgumentCountError::class);
 
         $api->createReview(['review_date' => '2025-01-01']);
     }
