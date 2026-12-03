@@ -329,4 +329,33 @@ final class ReportsApiTest extends TestCase
             'end' => '2025-01-31',
         ]);
     }
+
+    /**
+     * @return iterable<string, array{0: string, 1: string, 2: string}>
+     */
+    public static function smsPushUnsubscribeRateProvider(): iterable
+    {
+        foreach (['getSmsCampaigns' => 'get-sms-campaigns', 'getSmsAutomation' => 'get-sms-automation',
+            'getPushCampaigns' => 'get-push-campaigns', 'getPushAutomation' => 'get-push-automation'] as $method => $path) {
+            yield $method . ' unsubscribe-rate' => [$method, $path, 'unsubscribe-rate'];
+            // deprecated 0.1 value: accepted and sent as the API's unsubscribe-rate
+            yield $method . ' unsubscribed-rate' => [$method, $path, 'unsubscribed-rate'];
+        }
+    }
+
+    /**
+     * @throws GuzzleException
+     * @throws \JsonException
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('smsPushUnsubscribeRateProvider')]
+    public function testSmsPushUnsubscribeRateIsSentAsTheApiValue(string $method, string $path, string $type): void
+    {
+        [$api, $container] = $this->apiWithMockResponses(
+            new Response(200, [], '{}'),
+        );
+
+        $api->{$method}(array_merge($this->dateRange(), ['type' => $type]));
+
+        $this->assertReportsGetRequest($this->lastRequest($container), $path, ['type' => 'unsubscribe-rate']);
+    }
 }

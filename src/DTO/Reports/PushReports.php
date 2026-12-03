@@ -43,7 +43,7 @@ class PushReports extends AbstractPayload
     public function toApiPayload(): array
     {
         return self::filterNonEmpty([
-            'type' => $this->type->value,
+            'type' => $this->type->apiValue(),
             'start' => trim($this->start),
             'end' => trim($this->end),
             'previous_start' => $this->previous_start === null ? null : trim($this->previous_start),
