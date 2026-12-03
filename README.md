@@ -160,7 +160,7 @@ Details about parameters: the files in `src/Api/*Api.php` and `src/DTO/**`. The 
 
 **Before the request (local validation)**
 
-- **`TheMarketer\ApiClient\Exception\ValidationException`** — missing `customerId` / `restKey` in the config, messages from Symfony validation on the DTO. A payload key the DTO does not know is ignored (not sent), never an error.
+- **`TheMarketer\ApiClient\Exception\ValidationException`** — missing `customerId` / `restKey` in the config, messages from Symfony validation on the DTO. A payload key the DTO does not know is ignored (not sent), never an error; so is an invalid value in a field added in 0.2.0 (e.g. `currency`, `referrer`, `no_double_optin`), which older versions ignored.
 - Missing required arguments when building a DTO can lead to **`ArgumentCountError`** or **`TypeError`** before any network call.
 
 **After the request** (`ApiGateway` maps the HTTP status)

@@ -11,8 +11,14 @@ use TheMarketer\ApiClient\Common\PayloadArrayNormalizer;
 
 class SaveOrder extends AbstractPayload
 {
+    /** Added after the first release: an invalid value is dropped, see {@see \TheMarketer\ApiClient\Common\Data::LENIENT_FIELDS}. */
+    protected const LENIENT_FIELDS = ['order_status', 'store_id', 'store_name', 'store_city', 'store_country', 'currency', 'refund_value'];
+
     /**
      * @param int|string                 $number  an order number: numeric, a draft number such as `D1`, or any text such as `EU-1001`
+     * `email_address`, `phone`, `city`, `county`, `address` and `discount_code` keep their original positions (for
+     * positional callers) but may be null; {@see validateAndCreate()} fills the missing ones with null.
+     *
      * @param list<SaveOrderProductLine> $products
      * @param string|null                $currency     the order's ISO 4217 code, 3 uppercase letters (`RON`, `EUR`)
      * @param float|null                 $refund_value the amount refunded so far, >= 0
@@ -22,15 +28,27 @@ class SaveOrder extends AbstractPayload
         #[Assert\Regex(pattern: '/\S/', message: 'number must not be blank.')]
         #[Assert\NotEqualTo(value: '0', message: 'number must not be 0.')]
         public int|string $number,
+        #[Assert\Email]
+        public ?string $email_address,
+        #[Assert\Type('string')]
+        public ?string $phone,
         #[Assert\NotBlank]
         #[Assert\Type('string')]
         public string $firstname,
         #[Assert\NotBlank]
         #[Assert\Type('string')]
         public string $lastname,
+        #[Assert\Type('string')]
+        public ?string $city,
+        #[Assert\Type('string')]
+        public ?string $county,
+        #[Assert\Type('string')]
+        public ?string $address,
         #[Assert\PositiveOrZero]
         #[Assert\Type('float')]
         public float $discount_value,
+        #[Assert\Type('string')]
+        public ?string $discount_code,
         #[Assert\PositiveOrZero]
         #[Assert\Type('float')]
         public float $shipping,
@@ -43,18 +61,6 @@ class SaveOrder extends AbstractPayload
         #[Assert\Count(min: 1, minMessage: 'products must not be empty.')]
         #[Assert\Valid]
         public array $products,
-        #[Assert\Email]
-        public ?string $email_address = null,
-        #[Assert\Type('string')]
-        public ?string $phone = null,
-        #[Assert\Type('string')]
-        public ?string $city = null,
-        #[Assert\Type('string')]
-        public ?string $county = null,
-        #[Assert\Type('string')]
-        public ?string $address = null,
-        #[Assert\Type('string')]
-        public ?string $discount_code = null,
         #[Assert\Type('string')]
         public ?string $order_status = null,
         public int|string|null $store_id = null,
@@ -86,6 +92,7 @@ class SaveOrder extends AbstractPayload
             [],
             ['discount_value', 'shipping', 'tax', 'total_value', 'refund_value'],
         );
+        $data += array_fill_keys(['email_address', 'phone', 'city', 'county', 'address', 'discount_code'], null);
         if (($data['currency'] ?? null) === '') {
             $data['currency'] = null;
         }

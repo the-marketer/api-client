@@ -9,6 +9,9 @@ use TheMarketer\ApiClient\Common\AbstractPayload;
 
 class SetEmailEvent extends AbstractPayload
 {
+    /** Added after the first release: an invalid value is dropped, see {@see \TheMarketer\ApiClient\Common\Data::LENIENT_FIELDS}. */
+    protected const LENIENT_FIELDS = ['referrer'];
+
     public function __construct(
         #[Assert\NotBlank]
         #[Assert\Type('string')]
@@ -19,6 +22,12 @@ class SetEmailEvent extends AbstractPayload
         #[Assert\NotBlank]
         #[Assert\Email]
         public string $email_address,
+        #[Assert\Type('string')]
+        public ?string $firstname,
+        #[Assert\Type('string')]
+        public ?string $lastname,
+        #[Assert\Type('string')]
+        public ?string $phone,
         #[Assert\NotBlank]
         #[Assert\Url]
         public string $url,
@@ -29,16 +38,16 @@ class SetEmailEvent extends AbstractPayload
         #[Assert\Type('string')]
         public string $remote_addr,
         #[Assert\Type('string')]
-        public ?string $firstname = null,
-        #[Assert\Type('string')]
-        public ?string $lastname = null,
-        #[Assert\Type('string')]
-        public ?string $phone = null,
-        #[Assert\Type('string')]
         public ?string $source = null,
         #[Assert\Type('string')]
         public ?string $referrer = null,
     ) {
+    }
+
+    /** `firstname`, `lastname` and `phone` keep their original positions but are optional: missing ones are null. */
+    public static function validateAndCreate(array $data): static
+    {
+        return parent::validateAndCreate($data + ['firstname' => null, 'lastname' => null, 'phone' => null]);
     }
 
     /**

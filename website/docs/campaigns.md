@@ -27,12 +27,12 @@ Lists campaigns with optional filters. Uses **POST** to `/campaigns/list` with a
     - `status` (`string|list<string>`): e.g. `['sent']`; `scheduled` is a pseudo-status for future campaigns (and sorts by `send_at` ascending)
     - `send_at_from` / `send_at_to` (ISO date or date-time): `send_at` range; a bare date as `send_at_to` covers the whole day
   - `search`, `type`, `start_date` (`?string`): accepted at the top level for older callers and moved into `filters` (the platform reads them only there; a value already in `filters` wins)
-  - `page` (`int|string|null`, >= 1, default 1)
-  - `limit` (`int|string|null`, >= 1, default 20; the platform caps it at 100)
+  - `page` (`int|string|null`, >= 1, default 1): an integer string is sent as an int, any other value as given
+  - `limit` (`int|string|null`, >= 1, default 20; the platform caps it at 100): same as `page`
 
 Deleted campaigns are never listed.
 
-**Changed in 0.2.0:** `filters` is sent as an object (it was a string), `page`/`limit` accept ints and are sent as ints, and the top-level `search`/`type`/`start_date` (which the platform ignored) now reach it inside `filters`.
+**Changed in 0.2.0:** `filters` is sent as an object (it was a string), `page`/`limit` accept ints and are sent as ints, and the top-level `search`/`type`/`start_date` (which the platform ignored) now reach it inside `filters`. A `filters` value that is not an object (or a JSON object string) is left out instead of failing, as the platform ignored it before.
 
 **Response**
 

@@ -6,49 +6,42 @@ namespace TheMarketer\ApiClient\DTO\Campaigns;
 
 use Symfony\Component\Validator\Constraints as Assert;
 use TheMarketer\ApiClient\Common\AbstractPayload;
-use TheMarketer\ApiClient\Exception\ValidationException;
 
 /**
  * Body of `POST /campaigns/list`. The platform reads `search`, `type` and `start_date` only inside `filters`;
  * the top-level keys are still accepted and moved into `filters` (a value already in `filters` wins).
+ *
+ * The constructor keeps the types older versions took (strings): conversion happens when the payload is built,
+ * and a value that cannot be converted never fails. A `filters` that is not an object (or a JSON object string)
+ * is left out, as the platform ignored it before; a non-integer `page`/`limit` is sent as given.
  */
 class ListCampaign extends AbstractPayload
 {
     private const FILTER_KEYS = ['search', 'type', 'start_date'];
 
     /**
-     * @param array<string, mixed>|null $filters an object; a JSON string is decoded first
+     * @param array<string, mixed>|string|null $filters an object, or a JSON object string
+     * @param int|string|null                  $page    1 or more; an integer string is sent as an int
+     * @param int|string|null                  $limit   1 or more (the platform caps it at 100); an integer string is sent as an int
      */
     public function __construct(
-        public ?array $filters = null,
+        public array|string|null $filters = null,
         #[Assert\Type('string')]
         public ?string $search = null,
         #[Assert\Type('string')]
         public ?string $type = null,
         #[Assert\Type('string')]
         public ?string $start_date = null,
-        #[Assert\Positive]
-        public ?int $page = null,
-        #[Assert\Positive]
-        public ?int $limit = null,
+        public int|string|null $page = null,
+        public int|string|null $limit = null,
     ) {}
-
-    public static function validateAndCreate(array $data): static
-    {
-        $data['filters'] = self::filtersArray($data['filters'] ?? null);
-        foreach (['page', 'limit'] as $key) {
-            $data[$key] = self::intOrNull($key, $data[$key] ?? null);
-        }
-
-        return parent::validateAndCreate($data);
-    }
 
     /**
      * @return array<string, mixed>
      */
     public function toApiPayload(): array
     {
-        $filters = $this->filters ?? [];
+        $filters = self::filtersArray($this->filters) ?? [];
         foreach (self::FILTER_KEYS as $key) {
             if (!array_key_exists($key, $filters) && $this->{$key} !== null && $this->{$key} !== '') {
                 $filters[$key] = $this->{$key};
@@ -56,50 +49,38 @@ class ListCampaign extends AbstractPayload
         }
 
         return self::filterNonEmpty([
-            'page' => $this->page,
-            'limit' => $this->limit,
+            'page' => self::intIfInteger($this->page),
+            'limit' => self::intIfInteger($this->limit),
         ]) + ($filters !== [] ? ['filters' => $filters] : []);
     }
 
     /**
-     * @return array<string, mixed>|null
+     * @param array<string, mixed>|string|null $filters
      *
-     * @throws ValidationException
+     * @return array<string, mixed>|null null when there is no usable object
      */
-    private static function filtersArray(mixed $filters): ?array
+    private static function filtersArray(array|string|null $filters): ?array
     {
-        if ($filters === null || $filters === '') {
-            return null;
-        }
         if (is_string($filters)) {
             try {
                 $filters = json_decode($filters, true, 512, JSON_THROW_ON_ERROR);
-            } catch (\JsonException $e) {
-                throw new ValidationException('filters: must be an array or a JSON object string.', 400, $e);
+            } catch (\JsonException) {
+                return null;
             }
         }
         if (!is_array($filters) || ($filters !== [] && array_is_list($filters))) {
-            throw new ValidationException('filters: must be an object (an associative array or a JSON object string).');
+            return null;
         }
 
         return $filters;
     }
 
-    /**
-     * @throws ValidationException
-     */
-    private static function intOrNull(string $key, mixed $value): ?int
+    private static function intIfInteger(int|string|null $value): int|string|null
     {
-        if ($value === null || $value === '') {
-            return null;
-        }
-        if (is_int($value)) {
-            return $value;
-        }
         if (is_string($value) && preg_match('/^\s*-?\d+\s*$/', $value)) {
             return (int) $value;
         }
 
-        throw new ValidationException($key . ': must be an integer.');
+        return $value;
     }
 }

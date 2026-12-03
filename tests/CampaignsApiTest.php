@@ -292,41 +292,46 @@ final class CampaignsApiTest extends TestCase
         $this->assertSame(['filters' => ['type' => 'email', 'search' => 'Spring']], $body);
     }
 
-    public function testListRejectsInvalidJsonFilters(): void
+    public function testListDropsFiltersThatAreNotJson(): void
     {
-        [$api] = $this->apiWithMockResponses();
+        [$api, $container] = $this->apiWithMockResponses(new Response(200, [], '{}'));
 
-        $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage('filters');
+        $api->list(['filters' => '{not json', 'type' => 'email']);
 
-        $api->list(['filters' => '{not json']);
+        $this->assertSame(['filters' => ['type' => 'email']], json_decode((string) $this->lastRequest($container)->getBody(), true, 512, JSON_THROW_ON_ERROR));
     }
 
-    public function testListRejectsListFilters(): void
+    public function testListDropsListFilters(): void
     {
-        [$api] = $this->apiWithMockResponses();
+        [$api, $container] = $this->apiWithMockResponses(new Response(200, [], '{}'));
 
-        $this->expectException(ValidationException::class);
+        $api->list(['filters' => ['scheduled'], 'page' => 1]);
 
-        $api->list(['filters' => ['scheduled']]);
+        $this->assertSame(['page' => 1], json_decode((string) $this->lastRequest($container)->getBody(), true, 512, JSON_THROW_ON_ERROR));
     }
 
-    public function testListRejectsNonNumericPage(): void
+    public function testListSendsANonNumericPageAsGiven(): void
     {
-        [$api] = $this->apiWithMockResponses();
-
-        $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage('page: must be an integer.');
+        [$api, $container] = $this->apiWithMockResponses(new Response(200, [], '{}'));
 
         $api->list(['page' => 'two']);
+
+        $this->assertSame(['page' => 'two'], json_decode((string) $this->lastRequest($container)->getBody(), true, 512, JSON_THROW_ON_ERROR));
     }
 
-    public function testListRejectsZeroLimit(): void
+    public function testListSendsZeroLimitAsGiven(): void
     {
-        [$api] = $this->apiWithMockResponses();
+        [$api, $container] = $this->apiWithMockResponses(new Response(200, [], '{}'));
 
-        $this->expectException(ValidationException::class);
+        $api->list(['limit' => '0']);
 
-        $api->list(['limit' => 0]);
+        $this->assertSame(['limit' => 0], json_decode((string) $this->lastRequest($container)->getBody(), true, 512, JSON_THROW_ON_ERROR));
+    }
+
+    public function testListCampaignKeepsTheOlderStringConstructor(): void
+    {
+        $dto = new \TheMarketer\ApiClient\DTO\Campaigns\ListCampaign('{"type":"email"}', null, null, null, '2', '10');
+
+        $this->assertSame(['page' => 2, 'limit' => 10, 'filters' => ['type' => 'email']], $dto->toApiPayload());
     }
 }

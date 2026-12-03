@@ -632,14 +632,15 @@ final class SubscribersApiTest extends TestCase
         $this->assertSame(['email' => 'a@x.com'], $payload);
     }
 
-    public function testAddSubscriberRejectsDoubleOptInFlagOutsideZeroOrOne(): void
+    public function testAddSubscriberDropsADoubleOptInFlagOutsideZeroOrOne(): void
     {
-        [$api] = $this->apiWithMockResponses();
-
-        $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage('no_double_optin must be 0 or 1.');
+        [$api, $container] = $this->apiWithMockResponses(new Response(200, [], '{}'), new Response(200, [], '{}'));
 
         $api->addSubscriber(['email' => 'a@x.com', 'no_double_optin' => 2]);
+        $this->assertSame(['email' => 'a@x.com'], json_decode((string) $this->lastRequest($container)->getBody(), true, 512, JSON_THROW_ON_ERROR));
+
+        $api->addSubscriber(['email' => 'a@x.com', 'no_double_optin' => 'yes', 'source' => str_repeat('s', 65)]);
+        $this->assertSame(['email' => 'a@x.com'], json_decode((string) $this->lastRequest($container)->getBody(), true, 512, JSON_THROW_ON_ERROR));
     }
 
     /**

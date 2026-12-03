@@ -94,13 +94,13 @@ final class OrdersApiTest extends TestCase
         }
     }
 
-    public function testUpdateOrderStatusThrowsWhenNumberBlank(): void
+    public function testUpdateOrderStatusThrowsWhenNumberEmpty(): void
     {
         [$api] = $this->apiWithMockResponses();
 
         $this->expectException(ValidationException::class);
 
-        $api->updateOrderStatus('  ', 'shipped');
+        $api->updateOrderStatus('', 'shipped');
     }
 
     /**
@@ -392,28 +392,26 @@ final class OrdersApiTest extends TestCase
         $this->assertSame(['id' => 55, 'sku' => 'S'], $line->toApiPayload()['variation']);
     }
 
-    public function testSaveOrderRejectsVariationWithoutId(): void
+    public function testSaveOrderDropsAVariationWithoutId(): void
     {
-        [$api] = $this->apiWithMockResponses();
-
-        $this->expectException(\ArgumentCountError::class);
-        $this->expectExceptionMessage('$id');
+        [$api, $container] = $this->apiWithMockResponses(new Response(200, [], 'true'));
 
         $api->saveOrder($this->minimalOrder([
             ['product_id' => 7, 'price' => 10, 'quantity' => 1, 'variation' => ['sku' => 'S']],
         ]));
+
+        $this->assertArrayNotHasKey('variation', json_decode((string) $this->lastRequest($container)->getBody(), true, 512, JSON_THROW_ON_ERROR)['products'][0]);
     }
 
-    public function testSaveOrderRejectsVariationThatIsNotAnArray(): void
+    public function testSaveOrderDropsAVariationThatIsNotAnArray(): void
     {
-        [$api] = $this->apiWithMockResponses();
-
-        $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage('variation must be an array.');
+        [$api, $container] = $this->apiWithMockResponses(new Response(200, [], 'true'));
 
         $api->saveOrder($this->minimalOrder([
             ['product_id' => 7, 'price' => 10, 'quantity' => 1, 'variation' => 'S'],
         ]));
+
+        $this->assertArrayNotHasKey('variation', json_decode((string) $this->lastRequest($container)->getBody(), true, 512, JSON_THROW_ON_ERROR)['products'][0]);
     }
 
     /**
@@ -494,23 +492,35 @@ final class OrdersApiTest extends TestCase
     }
 
     #[\PHPUnit\Framework\Attributes\DataProvider('invalidCurrencies')]
-    public function testSaveOrderRejectsInvalidCurrency(string $currency): void
+    public function testSaveOrderDropsAnInvalidCurrency(string $currency): void
     {
-        [$api] = $this->apiWithMockResponses();
-
-        $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage('currency must be a 3-letter uppercase ISO 4217 code.');
+        [$api, $container] = $this->apiWithMockResponses(new Response(200, [], 'true'));
 
         $api->saveOrder($this->minimalOrder([['product_id' => 7, 'price' => 10, 'quantity' => 1]], ['currency' => $currency]));
+
+        $this->assertArrayNotHasKey('currency', json_decode((string) $this->lastRequest($container)->getBody(), true, 512, JSON_THROW_ON_ERROR));
     }
 
-    public function testSaveOrderRejectsNegativeRefundValue(): void
+    public function testSaveOrderDropsAnInvalidRefundValue(): void
     {
-        [$api] = $this->apiWithMockResponses();
-
-        $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage('refund_value');
+        [$api, $container] = $this->apiWithMockResponses(new Response(200, [], 'true'), new Response(200, [], 'true'));
 
         $api->saveOrder($this->minimalOrder([['product_id' => 7, 'price' => 10, 'quantity' => 1]], ['refund_value' => -1]));
+        $this->assertArrayNotHasKey('refund_value', json_decode((string) $this->lastRequest($container)->getBody(), true, 512, JSON_THROW_ON_ERROR));
+
+        $api->saveOrder($this->minimalOrder([['product_id' => 7, 'price' => 10, 'quantity' => 1]], ['refund_value' => 'n/a']));
+        $this->assertArrayNotHasKey('refund_value', json_decode((string) $this->lastRequest($container)->getBody(), true, 512, JSON_THROW_ON_ERROR));
+    }
+
+    public function testSaveOrderKeepsTheOlderPositionalConstructor(): void
+    {
+        $line = SaveOrderProductLine::validateAndCreate(['product_id' => 7, 'price' => 10.0, 'quantity' => 1, 'variation_sku' => 'S']);
+        $order = new \TheMarketer\ApiClient\DTO\Orders\SaveOrder(
+            1001, 'a@x.com', '0700', 'Ana', 'Ion', 'Cluj', 'CJ', 'Str. 1', 0.0, 'CODE', 5.0, 1.0, 16.0, [$line],
+        );
+
+        $this->assertSame('a@x.com', $order->email_address);
+        $this->assertSame('CODE', $order->discount_code);
+        $this->assertSame(16.0, $order->total_value);
     }
 }

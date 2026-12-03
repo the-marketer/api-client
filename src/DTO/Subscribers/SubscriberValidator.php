@@ -9,6 +9,9 @@ use TheMarketer\ApiClient\Common\AbstractPayload;
 
 class SubscriberValidator extends AbstractPayload
 {
+    /** Added after the first release: an invalid value is dropped, see {@see \TheMarketer\ApiClient\Common\Data::LENIENT_FIELDS}. */
+    protected const LENIENT_FIELDS = ['name', 'county', 'remove_tags', 'no_double_optin', 'pretend_double_opt_in_is', 'source'];
+
     public function __construct(
         #[Assert\NotBlank]
         #[Assert\Email]

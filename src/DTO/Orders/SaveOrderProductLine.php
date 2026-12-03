@@ -11,6 +11,9 @@ use TheMarketer\ApiClient\Exception\ValidationException;
 
 class SaveOrderProductLine extends AbstractPayload
 {
+    /** Added after the first release: an invalid value is dropped, see {@see \TheMarketer\ApiClient\Common\Data::LENIENT_FIELDS}. */
+    protected const LENIENT_FIELDS = ['sale_price', 'variation'];
+
     /**
      * @param int|string $product_id the merchant's product id or the product SKU (the platform looks up both), sent as given
      * @param float|null $sale_price the price actually paid per unit; the platform prefers it to `price` when present
@@ -39,9 +42,7 @@ class SaveOrderProductLine extends AbstractPayload
     {
         $data = PayloadArrayNormalizer::coerceNumericStrings($data, ['quantity'], ['price', 'sale_price']);
         if (isset($data['variation']) && !$data['variation'] instanceof SaveOrderProductVariation) {
-            $data['variation'] = SaveOrderProductVariation::validateAndCreate(
-                is_array($data['variation']) ? $data['variation'] : throw new ValidationException('variation must be an array.'),
-            );
+            $data['variation'] = self::variationOrNull($data['variation']);
         }
 
         return parent::validateAndCreate($data);
@@ -59,5 +60,18 @@ class SaveOrderProductLine extends AbstractPayload
         }
 
         return $payload;
+    }
+
+    /** An invalid variation is dropped, as older versions ignored the key. */
+    private static function variationOrNull(mixed $variation): ?SaveOrderProductVariation
+    {
+        if (!is_array($variation)) {
+            return null;
+        }
+        try {
+            return SaveOrderProductVariation::validateAndCreate($variation);
+        } catch (ValidationException|\TypeError) {
+            return null;
+        }
     }
 }

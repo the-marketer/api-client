@@ -66,7 +66,7 @@ Creates or syncs an order using the standard payload format.
 
 Leave `discount_code` out when there is no code: the platform uses it as a pattern on coupons, so a placeholder such as `-` matches real coupons.
 
-**Changed in 0.2.0:** `number` and line `product_id` are sent as given (a numeric string is no longer converted to `int`); line `product_id` accepts text (a SKU); `store_*`, `currency`, `refund_value`, line `sale_price` and line `variation` are new optional fields. A key the DTO does not know (on the order, a line or a variation) is ignored and not sent.
+**Changed in 0.2.0:** `number` and line `product_id` are sent as given (a numeric string is no longer converted to `int`); line `product_id` accepts text (a SKU); `store_*`, `currency`, `refund_value`, line `sale_price` and line `variation` are new optional fields. A key the DTO does not know (on the order, a line or a variation) is ignored and not sent, and so is an invalid value in one of the new fields (e.g. a lowercase `currency`, a negative `refund_value`, a `variation` that is not an array or has no `id`).
 
 **Response**
 

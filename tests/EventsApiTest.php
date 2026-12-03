@@ -416,6 +416,31 @@ final class EventsApiTest extends TestCase
      * @throws GuzzleException
      * @throws \JsonException
      */
+    public function testSetEmailDropsANonStringReferrer(): void
+    {
+        [$api, $container] = $this->apiWithMockResponses(new Response(200, [], '{}'));
+
+        $api->setEmail($this->validSetEmailPayload() + ['referrer' => ['https://x.example/']]);
+
+        $body = json_decode((string) $this->lastRequest($container)->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        $this->assertArrayNotHasKey('referrer', $body);
+    }
+
+    public function testSetEmailEventKeepsTheOlderPositionalConstructor(): void
+    {
+        $dto = new \TheMarketer\ApiClient\DTO\Events\SetEmailEvent(
+            'did', '__sm__set_email', 'a@x.com', 'Ana', 'Ion', '0700', 'https://shop.example/', 'UA', '203.0.113.1',
+        );
+
+        $this->assertSame('Ana', $dto->firstname);
+        $this->assertSame('https://shop.example/', $dto->url);
+        $this->assertSame('203.0.113.1', $dto->remote_addr);
+    }
+
+    /**
+     * @throws GuzzleException
+     * @throws \JsonException
+     */
     public function testSetEmailIncludesSourceWhenProvided(): void
     {
         [$api, $container] = $this->apiWithMockResponses(
