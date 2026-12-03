@@ -4,20 +4,14 @@ declare(strict_types=1);
 
 namespace TheMarketer\ApiClient\Exception;
 
-use RuntimeException;
-use Throwable;
-
 /**
  * Thrown when the API responds with 404 for a subscriber/customer lookup (e.g. status_subscriber).
+ * Also the default for a 404 from any endpoint that has no more specific {@see NotFoundException}.
  */
-class CustomerNotFoundException extends RuntimeException
+class CustomerNotFoundException extends NotFoundException
 {
-    public function __construct(
-        string $message = '',
-        int $code = 404,
-        ?Throwable $previous = null,
-    )
+    protected static function defaultMessage(): string
     {
-        parent::__construct($message !== '' ? $message : 'Customer not found', $code, $previous);
+        return 'Customer not found';
     }
 }

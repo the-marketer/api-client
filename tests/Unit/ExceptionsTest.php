@@ -8,6 +8,8 @@ use PHPUnit\Framework\TestCase as PHPUnitTestCase;
 use TheMarketer\ApiClient\Exception\ApiException;
 use TheMarketer\ApiClient\Exception\CustomerNotFoundException;
 use TheMarketer\ApiClient\Exception\MethodNotAllowedException;
+use TheMarketer\ApiClient\Exception\NotFoundException;
+use TheMarketer\ApiClient\Exception\OrderNotFoundException;
 use TheMarketer\ApiClient\Exception\UnauthorizedException;
 use TheMarketer\ApiClient\Exception\ValidationException;
 
@@ -41,6 +43,18 @@ final class ExceptionsTest extends PHPUnitTestCase
         $e = new CustomerNotFoundException('missing', 404);
 
         $this->assertSame(404, $e->getCode());
+        $this->assertSame('Customer not found', (new CustomerNotFoundException())->getMessage());
+    }
+
+    public function testNotFoundExceptionsShareABase(): void
+    {
+        $this->assertInstanceOf(NotFoundException::class, new CustomerNotFoundException());
+        $this->assertInstanceOf(NotFoundException::class, new OrderNotFoundException());
+        $this->assertInstanceOf(\RuntimeException::class, new NotFoundException());
+
+        $this->assertSame(404, (new OrderNotFoundException())->getCode());
+        $this->assertSame('Order not found', (new OrderNotFoundException())->getMessage());
+        $this->assertSame('Not found', (new NotFoundException())->getMessage());
     }
 
     public function testMethodNotAllowedException(): void

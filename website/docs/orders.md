@@ -186,7 +186,7 @@ $result = $ordersApi->updateOrderFeedUrl(
 
 ## `updateOrderStatus`
 
-Updates the status of an existing order. Uses **POST** `/update_order_status` with a JSON body (since 0.2.0; it was a GET).
+Updates the status of an existing order. Uses **POST** `/update_order_status` with a JSON body (since 0.2.0; it was a GET, which the platform still serves for older client versions).
 
 **Input**
 
@@ -199,15 +199,15 @@ Updates the status of an existing order. Uses **POST** `/update_order_status` wi
 
 **Errors**
 
-- Unknown `order_number`: the platform answers 404 and the client throws `CustomerNotFoundException` with the message `Order not found.` (the 404 mapping is shared by every endpoint).
+- Unknown `order_number`: the platform answers 404 and the client throws `OrderNotFoundException` (a `NotFoundException`) with the message `Order not found.`
 - Invalid fields: 422, thrown as `ApiException` (code 422).
 
 ```php
-use TheMarketer\ApiClient\Exception\CustomerNotFoundException;
+use TheMarketer\ApiClient\Exception\OrderNotFoundException;
 
 try {
     $ordersApi->updateOrderStatus('1001', 'shipped');
-} catch (CustomerNotFoundException $e) {
+} catch (OrderNotFoundException $e) {
     // the order was never sent with saveOrder()
 }
 ```

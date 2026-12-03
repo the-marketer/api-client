@@ -14,6 +14,8 @@ use TheMarketer\ApiClient\DTO\Orders\UpdateOrderStatus;
 use TheMarketer\ApiClient\Exception\ApiException;
 use TheMarketer\ApiClient\Exception\CustomerNotFoundException;
 use TheMarketer\ApiClient\Exception\MethodNotAllowedException;
+use TheMarketer\ApiClient\Exception\NotFoundException;
+use TheMarketer\ApiClient\Exception\OrderNotFoundException;
 use TheMarketer\ApiClient\Exception\UnauthorizedException;
 use TheMarketer\ApiClient\Exception\ValidationException;
 
@@ -24,15 +26,15 @@ class OrdersApi extends AbstractApi
      * answers `true` (decoded here as `[]`).
      *
      * Since 0.2.0 this is a POST (it was a GET, which the platform still serves but answers `true` even for an
-     * unknown order). On POST the platform checks the order first: an unknown `order_number` answers 404, which the
-     * REST layer throws as {@see CustomerNotFoundException} with the message `Order not found.` (the 404 mapping is
-     * shared by every endpoint). A field error answers 422 ({@see ApiException}, code 422).
+     * unknown order; it stays for older clients). On POST the platform checks the order first: an unknown
+     * `order_number` answers 404, thrown as {@see OrderNotFoundException} (a {@see NotFoundException}). A field error
+     * answers 422 ({@see ApiException}, code 422).
      *
      * @param int|string $order_number the order's `number`, as sent to {@see saveOrder()} (compared as text)
      *
      * @return array<string, mixed>
      *
-     * @throws CustomerNotFoundException the order does not exist
+     * @throws OrderNotFoundException the order does not exist
      * @throws UnauthorizedException
      * @throws MethodNotAllowedException
      * @throws ApiException
@@ -47,7 +49,12 @@ class OrdersApi extends AbstractApi
             'order_status' => $order_status,
         ]);
 
-        return $this->context->rest->post('/update_order_status', $dto->toApiPayload());
+        try {
+            return $this->context->rest->post('/update_order_status', $dto->toApiPayload());
+        } catch (CustomerNotFoundException $e) {
+            // The gateway maps every 404 to CustomerNotFoundException; on this endpoint a 404 means the order.
+            throw new OrderNotFoundException($e->getMessage(), $e->getCode(), $e);
+        }
     }
 
     /**

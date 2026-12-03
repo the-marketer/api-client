@@ -8,7 +8,7 @@ title: Errors and Troubleshooting
 | HTTP status | Exception |
 | --- | --- |
 | `401` | `UnauthorizedException` |
-| `404` | `CustomerNotFoundException` |
+| `404` | `CustomerNotFoundException` (`OrderNotFoundException` from `updateOrderStatus`); both extend `NotFoundException` |
 | `405` | `MethodNotAllowedException` |
 | Other API errors | `ApiException` |
 
@@ -42,9 +42,16 @@ Typical causes:
 - wrong `customerId` or `restKey`
 - expired/revoked credentials
 
+## `NotFoundException`
+
+Base class of every `404` the client throws. Catch it to handle any "not found" answer, or catch one of its subclasses:
+
+- `CustomerNotFoundException`: the default for a `404` (customer/subscriber lookups, invalid customer/account context).
+- `OrderNotFoundException`: `updateOrderStatus` was given an `order_number` the platform does not know.
+
 ## `CustomerNotFoundException`
 
-Appears when customer is not found (`404`).
+Appears when customer is not found (`404`). Extends `NotFoundException`.
 
 Typical causes:
 
