@@ -14,8 +14,9 @@ abstract class Data
     /**
      * Builds the DTO from `$data` and validates it.
      *
-     * A key that is not a constructor parameter is silently dropped (never sent on the wire), so callers that
-     * pass extra fields — e.g. a whole row from their own storage — keep working as the DTO evolves.
+     * A key that is not a constructor parameter throws a {@see ValidationException} naming it
+     * (`unknown field(s): foo, bar`) instead of being dropped, so a field the platform accepts but the DTO
+     * lacks shows up in the caller's tests rather than going missing on the wire.
      */
     public static function validateAndCreate(array $data): static
     {
@@ -26,7 +27,7 @@ abstract class Data
     }
 
     /**
-     * `new static(...$data)` keeping only constructor parameters, with readable type errors; no validation.
+     * `new static(...$data)` with the unknown-key check and readable type errors; no validation.
      * DTOs that override {@see validateAndCreate()} build through this so they share the same rules.
      *
      * @throws ValidationException
@@ -37,7 +38,10 @@ abstract class Data
             fn(ReflectionParameter $p) => $p->getName(),
             (new ReflectionMethod(static::class, '__construct'))->getParameters(),
         );
-        $data = array_intersect_key($data, array_flip($params));
+        $unknown = array_diff(array_map('strval', array_keys($data)), $params);
+        if ($unknown !== []) {
+            throw new ValidationException('unknown field(s): ' . implode(', ', $unknown));
+        }
 
         try {
             return new static(...$data);

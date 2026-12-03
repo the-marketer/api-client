@@ -642,18 +642,18 @@ final class SubscribersApiTest extends TestCase
         $api->addSubscriber(['email' => 'a@x.com', 'no_double_optin' => 2]);
     }
 
-    /**
-     * @throws GuzzleException
-     * @throws JsonException
-     */
-    public function testAddSubscriberBulkDropsUnknownRowKey(): void
+    public function testAddSubscriberBulkRejectsUnknownRowKey(): void
     {
-        [$api, $container] = $this->apiWithMockResponses(new Response(200, [], '{"imported":1}'));
+        [$api, $container] = $this->apiWithMockResponses();
 
-        $api->addSubscriberBulk([['email' => 'a@x.com', 'province' => 'Cluj']]);
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('unknown field(s): province');
 
-        $body = json_decode((string) $this->lastRequest($container)->getBody(), true, 512, JSON_THROW_ON_ERROR);
-        $this->assertSame([['email' => 'a@x.com']], $body);
+        try {
+            $api->addSubscriberBulk([['email' => 'a@x.com', 'province' => 'Cluj']]);
+        } finally {
+            $this->assertSame([], $container->requests);
+        }
     }
 
     /**

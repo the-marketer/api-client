@@ -331,6 +331,7 @@ final class AccountApiTest extends TestCase
         yield 'json not an object' => ['tok', [['event_type' => 'contact_subscribed', 'destination_url' => 'https://c.example/x', 'json' => '["a"]']], 'json must be a valid JSON object.'];
         yield 'invalid json' => ['tok', [['event_type' => 'contact_subscribed', 'destination_url' => 'https://c.example/x', 'json' => '{email}']], 'json must be a valid JSON object.'];
         yield 'bad event type' => ['tok', [['event_type' => 'Contact Subscribed', 'destination_url' => 'https://c.example/x', 'json' => '{}']], 'event_type'];
+        yield 'unknown item key' => ['tok', [$ok[0] + ['method' => 'GET']], 'unknown field(s): method'];
         yield 'url too long' => ['tok', [['event_type' => 'contact_subscribed', 'destination_url' => 'https://c.example/' . str_repeat('a', 2048), 'json' => '{}']], 'destination_url'];
     }
 
@@ -350,17 +351,6 @@ final class AccountApiTest extends TestCase
         }
 
         $this->assertSame([], $container->requests);
-    }
-
-    public function testUpsertShopifyWebhooksDropsUnknownItemKeys(): void
-    {
-        [$api, $container] = $this->apiWithMockResponses(self::jsonResponse(['result' => true, 'webhooks' => []]));
-
-        $webhooks = self::connectorWebhooks();
-        $webhooks[0]['method'] = 'GET';
-        $api->upsertShopifyWebhooks('tok', $webhooks);
-
-        $this->assertSame(self::connectorWebhooks(), $this->bodyOf($this->lastRequest($container))['webhooks']);
     }
 
     public function testShopifyWebhooksRejectsAShopThatIsNotMyshopify(): void

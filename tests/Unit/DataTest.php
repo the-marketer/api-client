@@ -9,37 +9,40 @@ use TheMarketer\ApiClient\DTO\Campaigns\CampaignId;
 use TheMarketer\ApiClient\DTO\Campaigns\CreateCampaignScheduling;
 use TheMarketer\ApiClient\DTO\Credentials\CheckCredentials;
 use TheMarketer\ApiClient\DTO\Orders\SaveOrderProductLine;
+use TheMarketer\ApiClient\Exception\ValidationException;
 
 /**
  * Verifică comportamentul de bază al {@see \TheMarketer\ApiClient\Common\Data} prin DTO-uri concrete.
  */
 final class DataTest extends PHPUnitTestCase
 {
-    public function testValidateAndCreateDropsUnknownKeys(): void
+    public function testValidateAndCreateRejectsUnknownKeysNamingThem(): void
     {
-        $dto = CampaignId::validateAndCreate(['id' => '42', 'extra' => 'x', 'other' => 'y']);
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('unknown field(s): extra, other');
 
-        $this->assertSame(['id' => '42'], $dto->toArray());
+        CampaignId::validateAndCreate(['id' => '42', 'extra' => 'x', 'other' => 'y']);
     }
 
-    public function testOverriddenValidateAndCreateAlsoDropsUnknownKeys(): void
+    public function testOverriddenValidateAndCreateAlsoRejectsUnknownKeys(): void
     {
         // CreateCampaignScheduling builds through Data::construct() in its own validateAndCreate().
-        $dto = CreateCampaignScheduling::validateAndCreate([
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('unknown field(s): typo');
+
+        CreateCampaignScheduling::validateAndCreate([
             'send_at' => '2025-06-01 12:00',
             'use_optimal_time' => 0,
-            'optimize_for' => 'opening',
             'typo' => 1,
         ]);
-
-        $this->assertArrayNotHasKey('typo', $dto->toArray());
     }
 
-    public function testNestedDtoDropsUnknownKeys(): void
+    public function testNestedDtoRejectsUnknownKeys(): void
     {
-        $dto = SaveOrderProductLine::validateAndCreate(['product_id' => 1, 'price' => 1.0, 'quantity' => 1, 'colour' => 'red']);
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('unknown field(s): colour');
 
-        $this->assertArrayNotHasKey('colour', $dto->toArray());
+        SaveOrderProductLine::validateAndCreate(['product_id' => 1, 'price' => 1.0, 'quantity' => 1, 'colour' => 'red']);
     }
 
     public function testValidateAndCreateAcceptsKnownKeys(): void
