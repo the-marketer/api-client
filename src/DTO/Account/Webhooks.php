@@ -10,15 +10,14 @@ use TheMarketer\ApiClient\Common\AbstractPayload;
 use TheMarketer\ApiClient\Exception\ValidationException;
 
 /**
- * Body of `POST /shopify_webhooks`, with the platform's rules (ShopifyWebhooksRequest):
+ * Creates/updates or deletes account webhooks (`POST /shopify_webhooks` on the platform), with the platform's rules:
  * - `action`: `upsert` or `delete`;
  * - `token`: required on upsert (the Bearer token the platform sends), at most 255 characters; not sent on delete;
  * - `webhooks`: 1 to 20 items; on upsert each needs `json`;
  * - `destination_url`: `https://` only; `http://` too when `allow_http` (the platform accepts it only when it runs
- *   locally, so the client allows it when its REST URL is plain http);
- * - `shop`: optional `*.myshopify.com` domain, remembered by the platform.
+ *   locally, so the client allows it when its REST URL is plain http).
  */
-class ShopifyWebhooks extends AbstractPayload
+class Webhooks extends AbstractPayload
 {
     public const ACTION_UPSERT = 'upsert';
     public const ACTION_DELETE = 'delete';
@@ -26,7 +25,7 @@ class ShopifyWebhooks extends AbstractPayload
     public const MAX_WEBHOOKS = 20;
 
     /**
-     * @param list<ShopifyWebhook> $webhooks
+     * @param list<Webhook> $webhooks
      */
     public function __construct(
         #[Assert\Choice(choices: [self::ACTION_UPSERT, self::ACTION_DELETE])]
@@ -36,15 +35,13 @@ class ShopifyWebhooks extends AbstractPayload
         public array $webhooks,
         #[Assert\Length(max: 255)]
         public ?string $token = null,
-        #[Assert\Regex(pattern: '/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/i', message: 'shop must be a *.myshopify.com domain.')]
-        public ?string $shop = null,
         public bool $allow_http = false,
     ) {}
 
     public static function validateAndCreate(array $data): static
     {
         $data['webhooks'] = array_map(
-            static fn(mixed $item): ShopifyWebhook => ShopifyWebhook::validateAndCreate(
+            static fn(mixed $item): Webhook => Webhook::validateAndCreate(
                 is_array($item) ? $item : throw new ValidationException('Each webhook must be an array.'),
             ),
             is_array($data['webhooks'] ?? null) ? array_values($data['webhooks']) : [],
@@ -63,7 +60,7 @@ class ShopifyWebhooks extends AbstractPayload
 
         $scheme = $this->allow_http ? '~^https?://~i' : '~^https://~i';
         foreach ($this->webhooks as $i => $webhook) {
-            if (!$webhook instanceof ShopifyWebhook) {
+            if (!$webhook instanceof Webhook) {
                 continue;
             }
             if (!preg_match($scheme, $webhook->destination_url)) {
@@ -89,9 +86,8 @@ class ShopifyWebhooks extends AbstractPayload
         return ['action' => $this->action]
             + ($upsert ? ['token' => $this->token] : [])
             + ['webhooks' => array_map(
-                static fn(ShopifyWebhook $webhook): array => $webhook->toApiPayload($upsert),
+                static fn(Webhook $webhook): array => $webhook->toApiPayload($upsert),
                 $this->webhooks,
-            )]
-            + self::filterNonEmpty(['shop' => $this->shop]);
+            )];
     }
 }

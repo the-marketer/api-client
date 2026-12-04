@@ -9,10 +9,10 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use TheMarketer\ApiClient\Common\AbstractPayload;
 
 /**
- * One item of `POST /shopify_webhooks`. The account's webhook is matched on `event_type` + `destination_url` (exact).
- * The scheme of `destination_url` and the presence of `json` depend on the action: see {@see ShopifyWebhooks}.
+ * One account webhook in {@see Webhooks}. It is matched on `event_type` + `destination_url` (exact). The scheme of
+ * `destination_url` and the presence of `json` depend on the action: see {@see Webhooks}.
  */
-class ShopifyWebhook extends AbstractPayload
+class Webhook extends AbstractPayload
 {
     /**
      * @param string      $event_type      a platform webhook event, e.g. `contact_subscribed`, `contact_unsubscribed`,

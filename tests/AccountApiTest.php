@@ -255,28 +255,28 @@ final class AccountApiTest extends TestCase
     /**
      * @return list<array<string, string>>
      */
-    private static function connectorWebhooks(string $scheme = 'https'): array
+    private static function sampleWebhooks(string $scheme = 'https'): array
     {
         return [
             [
                 'event_type' => 'contact_subscribed',
-                'destination_url' => $scheme . '://connector.example/shopify/shop.myshopify.com/tm-webhooks/subscribed',
+                'destination_url' => $scheme . '://hooks.example/tm/subscribed',
                 'json' => '{"email":"{{client_email}}","phone":"{{client_phone}}"}',
             ],
             [
                 'event_type' => 'contact_unsubscribed',
-                'destination_url' => $scheme . '://connector.example/shopify/shop.myshopify.com/tm-webhooks/unsubscribed',
+                'destination_url' => $scheme . '://hooks.example/tm/unsubscribed',
                 'json' => '{"email":"{{client_email}}"}',
             ],
         ];
     }
 
-    public function testUpsertShopifyWebhooksPostsTheContract(): void
+    public function testUpsertWebhooksPostsTheContract(): void
     {
         $answer = ['result' => true, 'webhooks' => ['contact_subscribed' => 'created', 'contact_unsubscribed' => 'updated']];
         [$api, $container] = $this->apiWithMockResponses(self::jsonResponse($answer));
 
-        $this->assertSame($answer, $api->upsertShopifyWebhooks(str_repeat('t', 64), self::connectorWebhooks(), 'shop.myshopify.com'));
+        $this->assertSame($answer, $api->upsertWebhooks(str_repeat('t', 64), self::sampleWebhooks()));
 
         $request = $this->lastRequest($container);
         $this->assertSame('POST', $request->getMethod());
@@ -285,32 +285,31 @@ final class AccountApiTest extends TestCase
         $this->assertSame([
             'action' => 'upsert',
             'token' => str_repeat('t', 64),
-            'webhooks' => self::connectorWebhooks(),
-            'shop' => 'shop.myshopify.com',
+            'webhooks' => self::sampleWebhooks(),
         ], $this->bodyOf($request));
     }
 
-    public function testDeleteShopifyWebhooksSendsNoTokenAndNoJson(): void
+    public function testDeleteWebhooksSendsNoTokenAndNoJson(): void
     {
         $answer = ['result' => true, 'webhooks' => ['contact_subscribed' => 'deleted', 'contact_unsubscribed' => 'missing']];
         [$api, $container] = $this->apiWithMockResponses(self::jsonResponse($answer));
 
-        $this->assertSame($answer, $api->deleteShopifyWebhooks(self::connectorWebhooks()));
+        $this->assertSame($answer, $api->deleteWebhooks(self::sampleWebhooks()));
 
         $this->assertSame([
             'action' => 'delete',
             'webhooks' => array_map(
                 static fn(array $w): array => ['event_type' => $w['event_type'], 'destination_url' => $w['destination_url']],
-                self::connectorWebhooks(),
+                self::sampleWebhooks(),
             ),
         ], $this->bodyOf($this->lastRequest($container)));
     }
 
-    public function testDeleteShopifyWebhooksNeedsNoJson(): void
+    public function testDeleteWebhooksNeedsNoJson(): void
     {
         [$api, $container] = $this->apiWithMockResponses(self::jsonResponse(['result' => true, 'webhooks' => []]));
 
-        $api->deleteShopifyWebhooks([['event_type' => 'contact_updated', 'destination_url' => 'https://c.example/x']]);
+        $api->deleteWebhooks([['event_type' => 'contact_updated', 'destination_url' => 'https://c.example/x']]);
 
         $this->assertCount(1, $container->requests);
     }
@@ -320,13 +319,13 @@ final class AccountApiTest extends TestCase
      */
     public static function invalidUpserts(): iterable
     {
-        $ok = self::connectorWebhooks();
+        $ok = self::sampleWebhooks();
 
         yield 'blank token' => ['  ', $ok, 'token is required on upsert.'];
         yield 'token too long' => [str_repeat('t', 256), $ok, 'token'];
         yield 'no webhooks' => ['tok', [], 'webhooks must not be empty.'];
         yield 'more than 20 webhooks' => ['tok', array_fill(0, 21, $ok[0]), 'webhooks must hold at most 20 items.'];
-        yield 'http destination' => ['tok', self::connectorWebhooks('http'), 'destination_url must start with https://.'];
+        yield 'http destination' => ['tok', self::sampleWebhooks('http'), 'destination_url must start with https://.'];
         yield 'missing json' => ['tok', [['event_type' => 'contact_subscribed', 'destination_url' => 'https://c.example/x']], 'json is required on upsert.'];
         yield 'json not an object' => ['tok', [['event_type' => 'contact_subscribed', 'destination_url' => 'https://c.example/x', 'json' => '["a"]']], 'json must be a valid JSON object.'];
         yield 'invalid json' => ['tok', [['event_type' => 'contact_subscribed', 'destination_url' => 'https://c.example/x', 'json' => '{email}']], 'json must be a valid JSON object.'];
@@ -338,12 +337,12 @@ final class AccountApiTest extends TestCase
      * @param list<array<string, mixed>> $webhooks
      */
     #[DataProvider('invalidUpserts')]
-    public function testUpsertShopifyWebhooksRejectsWhatThePlatformRejects(string $token, array $webhooks, string $message): void
+    public function testUpsertWebhooksRejectsWhatThePlatformRejects(string $token, array $webhooks, string $message): void
     {
         [$api, $container] = $this->apiWithMockResponses();
 
         try {
-            $api->upsertShopifyWebhooks($token, $webhooks);
+            $api->upsertWebhooks($token, $webhooks);
             $this->fail('An invalid upsert must throw.');
         } catch (ValidationException $e) {
             $this->assertStringContainsString($message, $e->getMessage());
@@ -352,35 +351,25 @@ final class AccountApiTest extends TestCase
         $this->assertSame([], $container->requests);
     }
 
-    public function testUpsertShopifyWebhooksDropsUnknownItemKeys(): void
+    public function testUpsertWebhooksDropsUnknownItemKeys(): void
     {
         [$api, $container] = $this->apiWithMockResponses(self::jsonResponse(['result' => true, 'webhooks' => []]));
 
-        $webhooks = self::connectorWebhooks();
+        $webhooks = self::sampleWebhooks();
         $webhooks[0]['method'] = 'GET';
-        $api->upsertShopifyWebhooks('tok', $webhooks);
+        $api->upsertWebhooks('tok', $webhooks);
 
-        $this->assertSame(self::connectorWebhooks(), $this->bodyOf($this->lastRequest($container))['webhooks']);
+        $this->assertSame(self::sampleWebhooks(), $this->bodyOf($this->lastRequest($container))['webhooks']);
     }
 
-    public function testShopifyWebhooksRejectsAShopThatIsNotMyshopify(): void
-    {
-        [$api] = $this->apiWithMockResponses();
-
-        $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage('shop must be a *.myshopify.com domain.');
-
-        $api->deleteShopifyWebhooks(self::connectorWebhooks(), 'shop.example.com');
-    }
-
-    public function testDeleteShopifyWebhooksAlsoNeedsHttps(): void
+    public function testDeleteWebhooksAlsoNeedsHttps(): void
     {
         [$api] = $this->apiWithMockResponses();
 
         $this->expectException(ValidationException::class);
         $this->expectExceptionMessage('destination_url must start with https://.');
 
-        $api->deleteShopifyWebhooks(self::connectorWebhooks('http'));
+        $api->deleteWebhooks(self::sampleWebhooks('http'));
     }
 
     public function testHttpDestinationsAreAllowedAgainstAPlainHttpPlatform(): void
@@ -391,12 +380,12 @@ final class AccountApiTest extends TestCase
             self::jsonResponse(['result' => true, 'webhooks' => ['contact_subscribed' => 'created']]),
         );
 
-        $api->upsertShopifyWebhooks('tok', [self::connectorWebhooks('http')[0]]);
+        $api->upsertWebhooks('tok', [self::sampleWebhooks('http')[0]]);
 
         $this->assertSame('http://sendm.test/api/v1/shopify_webhooks', (string) $this->lastRequest($container)->getUri()->withQuery(''));
     }
 
-    public function testShopifyWebhooksSurfacesThePlatform422(): void
+    public function testWebhooksSurfacesThePlatform422(): void
     {
         [$api] = $this->apiWithMockResponses(self::jsonResponse(
             ['result' => false, 'error' => 'The webhooks.0.destination_url must target a public URL.', 'message' => 'The webhooks.0.destination_url must target a public URL.'],
@@ -404,7 +393,7 @@ final class AccountApiTest extends TestCase
         ));
 
         try {
-            $api->upsertShopifyWebhooks('tok', self::connectorWebhooks());
+            $api->upsertWebhooks('tok', self::sampleWebhooks());
             $this->fail('A 422 must throw.');
         } catch (ApiException $e) {
             $this->assertSame(422, $e->getCode());
