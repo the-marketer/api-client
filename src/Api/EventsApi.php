@@ -75,7 +75,7 @@ class EventsApi extends AbstractApi
     {
         $dto = ViewCategoryEvent::validateAndCreate($payload);
 
-        return $this->context->tracking->withGenericNotFound()->post('/t/r', $dto->toApiPayload());
+        return $this->context->tracking->post('/t/r', $dto->toApiPayload());
     }
 
     /**
@@ -88,7 +88,7 @@ class EventsApi extends AbstractApi
     {
         $dto = OrderEvent::validateAndCreate($payload);
 
-        return $this->context->tracking->withGenericNotFound()->post('/t/r', $dto->toApiPayload());
+        return $this->context->tracking->post('/t/r', $dto->toApiPayload());
     }
 
     /**
@@ -99,7 +99,7 @@ class EventsApi extends AbstractApi
     {
         $dto = ViewHomepageEvent::validateAndCreate($payload);
 
-        return $this->context->tracking->withGenericNotFound()->post('/t/r', $dto->toApiPayload());
+        return $this->context->tracking->post('/t/r', $dto->toApiPayload());
     }
 
     /**

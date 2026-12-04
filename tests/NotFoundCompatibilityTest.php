@@ -4,18 +4,23 @@ declare(strict_types=1);
 
 namespace Tests;
 
+use GuzzleHttp\Client;
+use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\Psr7\Response;
 use NotificationService\Sdk\Internal\AccountApi;
 use NotificationService\Sdk\Internal\EventsApi;
 use NotificationService\Sdk\Internal\OrdersApi;
 use NotificationService\Sdk\Internal\SubscribersApi;
 use PHPUnit\Framework\Attributes\DataProvider;
+use TheMarketer\ApiClient\Common\ApiContext;
+use TheMarketer\ApiClient\Common\Config;
 use TheMarketer\ApiClient\Exception\CustomerNotFoundException;
 use TheMarketer\ApiClient\Exception\NotFoundException;
 
 /**
- * A 404 from a method that existed in 0.1.x is still a {@see CustomerNotFoundException} (no breaking change for
- * existing catch blocks); a 404 from a method added in 0.2.0 is a plain {@see NotFoundException}.
+ * A 404 from the Api classes that existed in 0.1.x, including methods added to them since, is still a
+ * {@see CustomerNotFoundException} (no breaking change for existing catch blocks); a 404 from a new-route class
+ * ({@see AccountApi}) is a plain {@see NotFoundException}.
  */
 final class NotFoundCompatibilityTest extends TestCase
 {
@@ -37,18 +42,24 @@ final class NotFoundCompatibilityTest extends TestCase
     /**
      * @return iterable<string, array{0: class-string, 1: \Closure(object): mixed}>
      */
-    public static function legacyMethods(): iterable
+    public static function oldClassMethods(): iterable
     {
         yield 'SubscribersApi::statusSubscriber' => [SubscribersApi::class, fn (SubscribersApi $a) => $a->statusSubscriber('a@example.com')];
         yield 'SubscribersApi::subscribersEvolution' => [SubscribersApi::class, fn (SubscribersApi $a) => $a->subscribersEvolution()];
         yield 'OrdersApi::updateOrderStatus' => [OrdersApi::class, fn (OrdersApi $a) => $a->updateOrderStatus('NOPE-1', 'shipped')];
         yield 'EventsApi::viewHomepage' => [EventsApi::class, fn (EventsApi $a) => $a->viewHomepage(self::TRACKING)];
+        yield 'SubscribersApi::contacts' => [SubscribersApi::class, fn (SubscribersApi $a) => $a->contacts()];
+        yield 'SubscribersApi::audienceStatistics' => [SubscribersApi::class, fn (SubscribersApi $a) => $a->audienceStatistics()];
+        yield 'SubscribersApi::smsConsent' => [SubscribersApi::class, fn (SubscribersApi $a) => $a->smsConsent('+40700000001', 'subscribed')];
+        yield 'EventsApi::viewCategory' => [EventsApi::class, fn (EventsApi $a) => $a->viewCategory(self::TRACKING + ['category' => 'Men|Shoes'])];
+        yield 'EventsApi::genericPageView' => [EventsApi::class, fn (EventsApi $a) => $a->genericPageView(self::TRACKING)];
+        yield 'EventsApi::order' => [EventsApi::class, fn (EventsApi $a) => $a->order(self::TRACKING + self::ORDER)];
     }
 
     /**
      * @return iterable<string, array{0: class-string, 1: \Closure(object): mixed}>
      */
-    public static function newMethods(): iterable
+    public static function newRouteClassMethods(): iterable
     {
         yield 'AccountApi::account' => [AccountApi::class, fn (AccountApi $a) => $a->account()];
         yield 'AccountApi::allowedDomains' => [AccountApi::class, fn (AccountApi $a) => $a->allowedDomains()];
@@ -60,42 +71,44 @@ final class NotFoundCompatibilityTest extends TestCase
         yield 'AccountApi::validateDomain' => [AccountApi::class, fn (AccountApi $a) => $a->validateDomain()];
         yield 'AccountApi::upsertShopifyWebhooks' => [AccountApi::class, fn (AccountApi $a) => $a->upsertShopifyWebhooks('token', [self::WEBHOOK])];
         yield 'AccountApi::deleteShopifyWebhooks' => [AccountApi::class, fn (AccountApi $a) => $a->deleteShopifyWebhooks([self::WEBHOOK])];
-        yield 'SubscribersApi::contacts' => [SubscribersApi::class, fn (SubscribersApi $a) => $a->contacts()];
-        yield 'SubscribersApi::audienceStatistics' => [SubscribersApi::class, fn (SubscribersApi $a) => $a->audienceStatistics()];
-        yield 'SubscribersApi::smsConsent' => [SubscribersApi::class, fn (SubscribersApi $a) => $a->smsConsent('+40700000001', 'subscribed')];
-        yield 'EventsApi::viewCategory' => [EventsApi::class, fn (EventsApi $a) => $a->viewCategory(self::TRACKING + ['category' => 'Men|Shoes'])];
-        yield 'EventsApi::genericPageView' => [EventsApi::class, fn (EventsApi $a) => $a->genericPageView(self::TRACKING)];
-        yield 'EventsApi::order' => [EventsApi::class, fn (EventsApi $a) => $a->order(self::TRACKING + self::ORDER)];
     }
 
-    #[DataProvider('legacyMethods')]
-    public function testA404FromA01xMethodIsStillACustomerNotFoundException(string $apiClass, \Closure $call): void
+    #[DataProvider('oldClassMethods')]
+    public function testA404FromAnOldClassIsStillACustomerNotFoundException(string $apiClass, \Closure $call): void
     {
         $e = $this->notFoundFrom($apiClass, $call);
 
         $this->assertInstanceOf(CustomerNotFoundException::class, $e);
     }
 
-    #[DataProvider('newMethods')]
-    public function testA404FromANewMethodIsAPlainNotFoundException(string $apiClass, \Closure $call): void
+    #[DataProvider('newRouteClassMethods')]
+    public function testA404FromANewRouteClassIsAPlainNotFoundException(string $apiClass, \Closure $call): void
     {
         $e = $this->notFoundFrom($apiClass, $call);
 
         $this->assertSame(NotFoundException::class, $e::class);
     }
 
-    public function testTheGenericGatewayIsACopy(): void
+    public function testANewRouteClassDoesNotChangeTheSharedContext(): void
     {
-        [$api] = $this->createApiWithMock(SubscribersApi::class, $this->notFound(), $this->notFound());
+        $handler = new MockHandler([$this->notFound(), $this->notFound()]);
+        $context = new ApiContext(
+            new Config(self::MOCK_DOMAIN, self::MOCK_API_KEY, self::MOCK_BASE_URL),
+            0,
+            new Client(['handler' => $handler]),
+        );
+        $subscribers = new SubscribersApi($context);
+        $account = new AccountApi($context);
 
-        // A new method must not switch the shared gateway: an old method called after it keeps its exception.
         try {
-            $api->audienceStatistics();
-        } catch (NotFoundException) {
+            $account->account();
+            $this->fail('A 404 must throw.');
+        } catch (NotFoundException $e) {
+            $this->assertSame(NotFoundException::class, $e::class);
         }
 
         $this->expectException(CustomerNotFoundException::class);
-        $api->statusSubscriber('a@example.com');
+        $subscribers->statusSubscriber('a@example.com');
     }
 
     /**

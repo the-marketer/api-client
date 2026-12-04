@@ -22,7 +22,6 @@ use TheMarketer\ApiClient\DTO\Subscribers\UpdateTags;
 use TheMarketer\ApiClient\Exception\ApiException;
 use TheMarketer\ApiClient\Exception\CustomerNotFoundException;
 use TheMarketer\ApiClient\Exception\MethodNotAllowedException;
-use TheMarketer\ApiClient\Exception\NotFoundException;
 use TheMarketer\ApiClient\Exception\UnauthorizedException;
 use TheMarketer\ApiClient\Exception\ValidationException;
 
@@ -133,7 +132,7 @@ class SubscribersApi extends AbstractApi
      * @return array{data: list<array<string, mixed>>, total: int, current_page: int, per_page: int}
      *
      * @throws UnauthorizedException
-     * @throws NotFoundException
+     * @throws CustomerNotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -144,7 +143,7 @@ class SubscribersApi extends AbstractApi
     {
         $dto = ListContacts::validateAndCreate(['page' => $page, 'search' => $search]);
 
-        return $this->context->rest->withGenericNotFound()->get('/contacts', $dto->toApiPayload());
+        return $this->context->rest->get('/contacts', $dto->toApiPayload());
     }
 
     /**
@@ -154,7 +153,7 @@ class SubscribersApi extends AbstractApi
      * @return array<string, int>
      *
      * @throws UnauthorizedException
-     * @throws NotFoundException
+     * @throws CustomerNotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -163,7 +162,7 @@ class SubscribersApi extends AbstractApi
      */
     public function audienceStatistics(): array
     {
-        return $this->context->rest->withGenericNotFound()->get('/audience-statistics');
+        return $this->context->rest->get('/audience-statistics');
     }
 
     /**
@@ -359,7 +358,7 @@ class SubscribersApi extends AbstractApi
      * @return array{result: bool, outcome: string}
      *
      * @throws UnauthorizedException
-     * @throws NotFoundException
+     * @throws CustomerNotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -385,6 +384,6 @@ class SubscribersApi extends AbstractApi
             'source' => $source,
         ]);
 
-        return $this->context->rest->withGenericNotFound()->post('/sms_consent', $dto->toApiPayload());
+        return $this->context->rest->post('/sms_consent', $dto->toApiPayload());
     }
 }

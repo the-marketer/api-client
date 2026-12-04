@@ -7,6 +7,7 @@ namespace NotificationService\Sdk\Internal;
 use GuzzleHttp\Exception\GuzzleException;
 use JsonException;
 use TheMarketer\ApiClient\Common\AbstractApi;
+use TheMarketer\ApiClient\Common\ApiContext;
 use TheMarketer\ApiClient\DTO\Account\AllowedDomain;
 use TheMarketer\ApiClient\DTO\Account\EmailSettings;
 use TheMarketer\ApiClient\DTO\Account\ShopifyWebhooks;
@@ -26,6 +27,15 @@ class AccountApi extends AbstractApi
     private const VALIDATION_FAILED = 422;
 
     /**
+     * A new-route class: a 404 from any of its methods is a plain {@see NotFoundException}, not the 0.1.x
+     * `CustomerNotFoundException`. The shared context is not changed (see {@see ApiContext::withGenericNotFound()}).
+     */
+    public function __construct(ApiContext $context)
+    {
+        parent::__construct($context->withGenericNotFound());
+    }
+
+    /**
      * `GET /account`: `{id, name, domain, plan: {name, subscribers}, payment_status, pay_yearly, next_billing_date,
      * pays_through_shopify, campaigns_sent}`. `name` is the account's domain name; `plan.subscribers` is a string
      * or null; `next_billing_date` is `Y-m-d` or null. No user data and no keys.
@@ -42,7 +52,7 @@ class AccountApi extends AbstractApi
      */
     public function account(): array
     {
-        return $this->context->rest->withGenericNotFound()->get('/account');
+        return $this->context->rest->get('/account');
     }
 
     /**
@@ -60,7 +70,7 @@ class AccountApi extends AbstractApi
      */
     public function allowedDomains(): array
     {
-        return $this->context->rest->withGenericNotFound()->get('/allowed_domains');
+        return $this->context->rest->get('/allowed_domains');
     }
 
     /**
@@ -83,7 +93,7 @@ class AccountApi extends AbstractApi
     {
         $dto = AllowedDomain::validateAndCreate(['domain' => $domain]);
 
-        return $this->context->rest->withGenericNotFound()->post('/allowed_domains', $dto->toApiPayload());
+        return $this->context->rest->post('/allowed_domains', $dto->toApiPayload());
     }
 
     /**
@@ -104,7 +114,7 @@ class AccountApi extends AbstractApi
     {
         $dto = AllowedDomain::validateAndCreate(['domain' => $domain]);
 
-        return $this->context->rest->withGenericNotFound()->post('/allowed_domains/delete', $dto->toApiPayload());
+        return $this->context->rest->post('/allowed_domains/delete', $dto->toApiPayload());
     }
 
     /**
@@ -124,7 +134,7 @@ class AccountApi extends AbstractApi
      */
     public function accountReputation(): array
     {
-        return $this->context->rest->withGenericNotFound()->get('/dashboard/account-reputation');
+        return $this->context->rest->get('/dashboard/account-reputation');
     }
 
     /**
@@ -142,7 +152,7 @@ class AccountApi extends AbstractApi
      */
     public function productHealth(): array
     {
-        return $this->context->rest->withGenericNotFound()->get('/dashboard/product-health');
+        return $this->context->rest->get('/dashboard/product-health');
     }
 
     /**
@@ -166,7 +176,7 @@ class AccountApi extends AbstractApi
     {
         $dto = EmailSettings::validateAndCreate(['domain' => $domain]);
 
-        return $this->context->rest->withGenericNotFound()->get('/settings/email', $dto->toApiPayload());
+        return $this->context->rest->get('/settings/email', $dto->toApiPayload());
     }
 
     /**
@@ -185,7 +195,7 @@ class AccountApi extends AbstractApi
     public function validateDomain(): bool
     {
         try {
-            $this->context->rest->withGenericNotFound()->post('/validate-domain');
+            $this->context->rest->post('/validate-domain');
         } catch (ApiException $e) {
             if ($e->getCode() === self::VALIDATION_FAILED) {
                 return false;
@@ -270,6 +280,6 @@ class AccountApi extends AbstractApi
         $data['allow_http'] = str_starts_with(strtolower($this->context->config->restUrl()), 'http://');
         $dto = ShopifyWebhooks::validateAndCreate($data);
 
-        return $this->context->rest->withGenericNotFound()->post('/shopify_webhooks', $dto->toApiPayload());
+        return $this->context->rest->post('/shopify_webhooks', $dto->toApiPayload());
     }
 }

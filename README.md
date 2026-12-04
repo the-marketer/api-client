@@ -168,7 +168,7 @@ Details about parameters: the files in `src/Api/*Api.php` and `src/DTO/**`. The 
 | Status | Exception |
 |--------|----------|
 | **401** | `UnauthorizedException` |
-| **404** | `CustomerNotFoundException` from the methods that existed in 0.1.x (unchanged); a plain `NotFoundException` from the methods added in 0.2.0 (`AccountApi`, `SubscribersApi::contacts()`/`audienceStatistics()`/`smsConsent()`, `EventsApi::viewCategory()`/`order()`/`genericPageView()`). `CustomerNotFoundException` extends `NotFoundException`, so catch `NotFoundException` to handle both |
+| **404** | A plain `NotFoundException` from `AccountApi`; `CustomerNotFoundException` from every other Api class, as in 0.1.x (including methods added to those classes since). `CustomerNotFoundException` extends `NotFoundException`, so catch `NotFoundException` to handle both |
 | **405** | `MethodNotAllowedException` |
 | Other errors | `ApiException` (uses the code and message from the response; the message is extracted from the JSON `message` when present) |
 

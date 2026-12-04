@@ -23,8 +23,6 @@ abstract class AbstractGateway
 
     private readonly GuzzleClient $client;
 
-    private bool $genericNotFound = false;
-
     /**
      * @param GuzzleClient|null $client Opțional: client Guzzle (ex. mock în teste). Dacă e null, se creează client cu retry.
      */
@@ -35,19 +33,6 @@ abstract class AbstractGateway
     )
     {
         $this->client = $client ?? $this->createClient($maxRetryAttempts);
-    }
-
-    /**
-     * A copy of this gateway that throws a plain {@see NotFoundException} on 404 instead of
-     * {@see CustomerNotFoundException}. Used by the methods added in 0.2.0; the 0.1.x methods keep the original
-     * gateway so existing `catch (CustomerNotFoundException)` blocks keep working.
-     */
-    public function withGenericNotFound(): static
-    {
-        $gateway = clone $this;
-        $gateway->genericNotFound = true;
-
-        return $gateway;
     }
 
     abstract protected function assertAuthPresent(): void;
@@ -195,12 +180,19 @@ abstract class AbstractGateway
 
         match ($status) {
             401 => throw new UnauthorizedException($message),
-            404 => throw $this->genericNotFound
-                ? new NotFoundException($message)
-                : new CustomerNotFoundException($message),
+            404 => throw $this->notFoundException($message),
             405 => throw new MethodNotAllowedException($message),
             default => throw new ApiException($message, $status),
         };
+    }
+
+    /**
+     * The exception for a 404. {@see CustomerNotFoundException}, as in 0.1.x, so existing catch blocks keep working;
+     * {@see GenericNotFoundApiGateway} answers a plain {@see NotFoundException} for the new-route classes.
+     */
+    protected function notFoundException(string $message): NotFoundException
+    {
+        return new CustomerNotFoundException($message);
     }
 
     private function extractErrorMessage(ResponseInterface $response): string

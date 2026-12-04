@@ -8,7 +8,7 @@ title: Errors and Troubleshooting
 | HTTP status | Exception |
 | --- | --- |
 | `401` | `UnauthorizedException` |
-| `404` | `CustomerNotFoundException` (methods from 0.1.x) or `NotFoundException` (methods added in 0.2.0); see below |
+| `404` | `NotFoundException` (`AccountApi`) or `CustomerNotFoundException` (every other Api class); see below |
 | `405` | `MethodNotAllowedException` |
 | Other API errors | `ApiException` |
 
@@ -47,15 +47,14 @@ Typical causes:
 Appears when the API answers `404`, whatever was not found; the message is the platform's (e.g. `Order not found.`).
 Catch it to handle a `404` from any method.
 
-- Methods added in 0.2.0 throw `NotFoundException` itself: every `AccountApi` method,
-  `SubscribersApi::contacts()`, `audienceStatistics()` and `smsConsent()`, and
-  `EventsApi::viewCategory()`, `order()` and `genericPageView()`.
-- Methods that already existed in 0.1.x throw `CustomerNotFoundException`, as they always did, so existing
-  `catch (CustomerNotFoundException $e)` blocks keep working.
+- `AccountApi` (added in 0.2.0) throws `NotFoundException` itself.
+- Every other Api class throws `CustomerNotFoundException`, as it did in 0.1.x, so existing
+  `catch (CustomerNotFoundException $e)` blocks keep working. This includes methods added to those classes in 0.2.0
+  (e.g. `SubscribersApi::contacts()`, `EventsApi::viewCategory()`).
 
 ## `CustomerNotFoundException`
 
-Extends `NotFoundException`. Thrown on a `404` by the methods that existed in 0.1.x.
+Extends `NotFoundException`. Thrown on a `404` by every Api class except `AccountApi`.
 
 Typical causes:
 

@@ -10,9 +10,9 @@ use Throwable;
 /**
  * Thrown when the API responds with 404, whatever was not found; the message is the platform's.
  *
- * Methods added in 0.2.0 throw this class itself. Methods that already existed in 0.1.x keep throwing
- * {@see CustomerNotFoundException} (a subclass), so existing catch blocks keep working. Catch this class to handle
- * a 404 from any method.
+ * New-route classes (e.g. `AccountApi`) throw this class itself. The other Api classes keep throwing
+ * {@see CustomerNotFoundException} (a subclass), as in 0.1.x, so existing catch blocks keep working. Catch this class
+ * to handle a 404 from any method.
  */
 class NotFoundException extends RuntimeException
 {
