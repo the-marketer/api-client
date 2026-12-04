@@ -25,9 +25,8 @@ class OrdersApi extends AbstractApi
      *
      * Since 0.2.0 this is a POST (it was a GET, which the platform still serves but answers `true` even for an
      * unknown order; it stays for older clients). On POST the platform checks the order first: an unknown
-     * `order_number` answers 404, thrown as {@see CustomerNotFoundException} (like every 404 from a 0.1.x method) with
-     * the message `Order not found.`. A field error
-     * answers 422 ({@see ApiException}, code 422).
+     * `order_number` answers 404, thrown as {@see CustomerNotFoundException} with the message `Order not found.`.
+     * A field error answers 422 ({@see ApiException}, code 422).
      *
      * @param int|string $order_number the order's `number`, as sent to {@see saveOrder()} (compared as text)
      *

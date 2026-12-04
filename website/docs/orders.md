@@ -199,7 +199,7 @@ Updates the status of an existing order. Uses **POST** `/update_order_status` wi
 
 **Errors**
 
-- Unknown `order_number`: the platform answers 404 and the client throws `CustomerNotFoundException` (like every 404 from a 0.1.x method; it extends `NotFoundException`) with the message `Order not found.`
+- Unknown `order_number`: the platform answers 404 and the client throws `CustomerNotFoundException` (as for every 404) with the message `Order not found.`
 - Invalid fields: 422, thrown as `ApiException` (code 422).
 
 ```php

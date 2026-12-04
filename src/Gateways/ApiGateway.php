@@ -6,7 +6,7 @@ namespace TheMarketer\ApiClient\Gateways;
 
 use TheMarketer\ApiClient\Exception\ValidationException;
 
-class ApiGateway extends AbstractGateway
+final class ApiGateway extends AbstractGateway
 {
     protected function assertAuthPresent(): void
     {

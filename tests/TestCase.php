@@ -11,6 +11,7 @@ use Orchestra\Testbench\TestCase as OrchestraTestCase;
 use Psr\Http\Message\RequestInterface;
 use TheMarketer\ApiClient\Common\ApiContext;
 use TheMarketer\ApiClient\Common\Config;
+use TheMarketer\ApiClient\Gateways\ApiGateway;
 use TheMarketer\ApiClient\Gateways\TrackingGateway;
 
 abstract class TestCase extends OrchestraTestCase
@@ -29,7 +30,18 @@ abstract class TestCase extends OrchestraTestCase
      */
     protected function makeApiContextWithMockClient(Config $config, Client $guzzleClient): ApiContext
     {
-        return new ApiContext($config, 0, $guzzleClient);
+        $restGateway = new ApiGateway($config, 0, $guzzleClient);
+        $trackingGateway = new TrackingGateway($config, 0, $guzzleClient);
+
+        $context = new ApiContext($config, 0);
+        $gatewaysProp = new \ReflectionProperty(ApiContext::class, 'gateways');
+        $gatewaysProp->setAccessible(true);
+        $gatewaysProp->setValue($context, [
+            'rest' => $restGateway,
+            'tracking' => $trackingGateway,
+        ]);
+
+        return $context;
     }
 
     /**

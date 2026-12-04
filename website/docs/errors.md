@@ -8,7 +8,7 @@ title: Errors and Troubleshooting
 | HTTP status | Exception |
 | --- | --- |
 | `401` | `UnauthorizedException` |
-| `404` | `NotFoundException` (`AccountApi`) or `CustomerNotFoundException` (every other Api class); see below |
+| `404` | `CustomerNotFoundException` |
 | `405` | `MethodNotAllowedException` |
 | Other API errors | `ApiException` |
 
@@ -42,19 +42,9 @@ Typical causes:
 - wrong `customerId` or `restKey`
 - expired/revoked credentials
 
-## `NotFoundException`
-
-Appears when the API answers `404`, whatever was not found; the message is the platform's (e.g. `Order not found.`).
-Catch it to handle a `404` from any method.
-
-- `AccountApi` (added in 0.2.0) throws `NotFoundException` itself.
-- Every other Api class throws `CustomerNotFoundException`, as it did in 0.1.x, so existing
-  `catch (CustomerNotFoundException $e)` blocks keep working. This includes methods added to those classes in 0.2.0
-  (e.g. `SubscribersApi::contacts()`, `EventsApi::viewCategory()`).
-
 ## `CustomerNotFoundException`
 
-Extends `NotFoundException`. Thrown on a `404` by every Api class except `AccountApi`.
+Appears when the API answers `404`, from any endpoint; the message is the platform's (e.g. `Order not found.`).
 
 Typical causes:
 

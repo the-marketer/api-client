@@ -12,7 +12,6 @@ use Tests\TestCase;
 use TheMarketer\ApiClient\Common\ApiContext;
 use TheMarketer\ApiClient\Common\Config;
 use TheMarketer\ApiClient\Gateways\ApiGateway;
-use TheMarketer\ApiClient\Gateways\GenericNotFoundApiGateway;
 use TheMarketer\ApiClient\Gateways\TrackingGateway;
 
 final class ApiContextTest extends TestCase
@@ -76,19 +75,5 @@ final class ApiContextTest extends TestCase
         $prop->setValue($ctx, ['rest' => $rest]);
 
         $this->assertSame($rest, $ctx->rest);
-    }
-
-    public function testWithGenericNotFoundIsACopyWithItsOwnRestGateway(): void
-    {
-        $config = new Config(self::MOCK_DOMAIN, self::MOCK_API_KEY, self::MOCK_BASE_URL);
-        $ctx = new ApiContext($config, 0);
-        $original = $ctx->rest;
-
-        $generic = $ctx->withGenericNotFound();
-
-        $this->assertNotSame($ctx, $generic);
-        $this->assertInstanceOf(GenericNotFoundApiGateway::class, $generic->rest);
-        $this->assertSame($original, $ctx->rest);
-        $this->assertNotInstanceOf(GenericNotFoundApiGateway::class, $ctx->rest);
     }
 }

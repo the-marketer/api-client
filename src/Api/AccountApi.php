@@ -7,13 +7,12 @@ namespace NotificationService\Sdk\Internal;
 use GuzzleHttp\Exception\GuzzleException;
 use JsonException;
 use TheMarketer\ApiClient\Common\AbstractApi;
-use TheMarketer\ApiClient\Common\ApiContext;
 use TheMarketer\ApiClient\DTO\Account\AllowedDomain;
 use TheMarketer\ApiClient\DTO\Account\EmailSettings;
 use TheMarketer\ApiClient\DTO\Account\ShopifyWebhooks;
 use TheMarketer\ApiClient\Exception\ApiException;
+use TheMarketer\ApiClient\Exception\CustomerNotFoundException;
 use TheMarketer\ApiClient\Exception\MethodNotAllowedException;
-use TheMarketer\ApiClient\Exception\NotFoundException;
 use TheMarketer\ApiClient\Exception\UnauthorizedException;
 use TheMarketer\ApiClient\Exception\ValidationException;
 
@@ -27,15 +26,6 @@ class AccountApi extends AbstractApi
     private const VALIDATION_FAILED = 422;
 
     /**
-     * A new-route class: a 404 from any of its methods is a plain {@see NotFoundException}, not the 0.1.x
-     * `CustomerNotFoundException`. The shared context is not changed (see {@see ApiContext::withGenericNotFound()}).
-     */
-    public function __construct(ApiContext $context)
-    {
-        parent::__construct($context->withGenericNotFound());
-    }
-
-    /**
      * `GET /account`: `{id, name, domain, plan: {name, subscribers}, payment_status, pay_yearly, next_billing_date,
      * pays_through_shopify, campaigns_sent}`. `name` is the account's domain name; `plan.subscribers` is a string
      * or null; `next_billing_date` is `Y-m-d` or null. No user data and no keys.
@@ -43,7 +33,7 @@ class AccountApi extends AbstractApi
      * @return array<string, mixed>
      *
      * @throws UnauthorizedException
-     * @throws NotFoundException
+     * @throws CustomerNotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -61,7 +51,7 @@ class AccountApi extends AbstractApi
      * @return list<string>
      *
      * @throws UnauthorizedException
-     * @throws NotFoundException
+     * @throws CustomerNotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -83,7 +73,7 @@ class AccountApi extends AbstractApi
      *
      * @throws ValidationException the value is not a valid host (checked before the request, as the platform does)
      * @throws UnauthorizedException
-     * @throws NotFoundException
+     * @throws CustomerNotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws JsonException
@@ -104,7 +94,7 @@ class AccountApi extends AbstractApi
      *
      * @throws ValidationException the value is not a valid host
      * @throws UnauthorizedException
-     * @throws NotFoundException
+     * @throws CustomerNotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws JsonException
@@ -125,7 +115,7 @@ class AccountApi extends AbstractApi
      * @return array<string, mixed>
      *
      * @throws UnauthorizedException
-     * @throws NotFoundException
+     * @throws CustomerNotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -143,7 +133,7 @@ class AccountApi extends AbstractApi
      * @return array<string, int>
      *
      * @throws UnauthorizedException
-     * @throws NotFoundException
+     * @throws CustomerNotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -166,7 +156,7 @@ class AccountApi extends AbstractApi
      *
      * @throws ApiException 503 when the records are temporarily unavailable
      * @throws UnauthorizedException
-     * @throws NotFoundException
+     * @throws CustomerNotFoundException
      * @throws MethodNotAllowedException
      * @throws ValidationException
      * @throws JsonException
@@ -185,7 +175,7 @@ class AccountApi extends AbstractApi
      * Any other error is thrown.
      *
      * @throws UnauthorizedException
-     * @throws NotFoundException
+     * @throws CustomerNotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -224,7 +214,7 @@ class AccountApi extends AbstractApi
      *
      * @throws ValidationException
      * @throws UnauthorizedException
-     * @throws NotFoundException
+     * @throws CustomerNotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws JsonException
@@ -254,7 +244,7 @@ class AccountApi extends AbstractApi
      *
      * @throws ValidationException
      * @throws UnauthorizedException
-     * @throws NotFoundException
+     * @throws CustomerNotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws JsonException
