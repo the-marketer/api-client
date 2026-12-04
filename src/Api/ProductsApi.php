@@ -12,7 +12,7 @@ use TheMarketer\ApiClient\DTO\Products\SyncBrand;
 use TheMarketer\ApiClient\DTO\Products\SyncCategory;
 use TheMarketer\ApiClient\DTO\Products\UpdateProduct;
 use TheMarketer\ApiClient\Exception\ApiException;
-use TheMarketer\ApiClient\Exception\NotFoundException;
+use TheMarketer\ApiClient\Exception\CustomerNotFoundException;
 use TheMarketer\ApiClient\Exception\MethodNotAllowedException;
 use TheMarketer\ApiClient\Exception\UnauthorizedException;
 use TheMarketer\ApiClient\Exception\ValidationException;
@@ -23,7 +23,7 @@ class ProductsApi extends AbstractApi
      * @return array<string, mixed>
      *
      * @throws UnauthorizedException
-     * @throws NotFoundException
+     * @throws CustomerNotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -43,7 +43,7 @@ class ProductsApi extends AbstractApi
      * @return array<string, mixed>
      *
      * @throws UnauthorizedException
-     * @throws NotFoundException
+     * @throws CustomerNotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -64,7 +64,7 @@ class ProductsApi extends AbstractApi
      * @return array<string, mixed>
      *
      * @throws UnauthorizedException
-     * @throws NotFoundException
+     * @throws CustomerNotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -84,7 +84,7 @@ class ProductsApi extends AbstractApi
      * @return array<string, mixed>
      *
      * @throws UnauthorizedException
-     * @throws NotFoundException
+     * @throws CustomerNotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException

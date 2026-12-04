@@ -168,7 +168,7 @@ $result = $campaignsApi->getLatestCampaign(5);
 ## Validation and errors
 
 - Invalid or incomplete payloads raise `TheMarketer\ApiClient\Exception\ValidationException` before the HTTP request.
-- Failed API responses are mapped to `UnauthorizedException`, `NotFoundException`, `MethodNotAllowedException`, or `ApiException` as documented in [Errors and Troubleshooting](./errors.md).
+- Failed API responses are mapped to `UnauthorizedException`, `CustomerNotFoundException`, `MethodNotAllowedException`, or `ApiException` as documented in [Errors and Troubleshooting](./errors.md).
 
 ## Source references
 

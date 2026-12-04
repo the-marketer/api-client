@@ -8,7 +8,7 @@ title: Errors and Troubleshooting
 | HTTP status | Exception |
 | --- | --- |
 | `401` | `UnauthorizedException` |
-| `404` | `NotFoundException` |
+| `404` | `CustomerNotFoundException` (methods from 0.1.x) or `NotFoundException` (methods added in 0.2.0); see below |
 | `405` | `MethodNotAllowedException` |
 | Other API errors | `ApiException` |
 
@@ -45,14 +45,23 @@ Typical causes:
 ## `NotFoundException`
 
 Appears when the API answers `404`, whatever was not found; the message is the platform's (e.g. `Order not found.`).
+Catch it to handle a `404` from any method.
+
+- Methods added in 0.2.0 throw `NotFoundException` itself: every `AccountApi` method,
+  `SubscribersApi::contacts()`, `audienceStatistics()` and `smsConsent()`, and
+  `EventsApi::viewCategory()`, `order()` and `genericPageView()`.
+- Methods that already existed in 0.1.x throw `CustomerNotFoundException`, as they always did, so existing
+  `catch (CustomerNotFoundException $e)` blocks keep working.
+
+## `CustomerNotFoundException`
+
+Extends `NotFoundException`. Thrown on a `404` by the methods that existed in 0.1.x.
 
 Typical causes:
 
 - invalid customer/account context
 - a subscriber/customer lookup that matches nothing
-- `updateOrderStatus` with an `order_number` the platform does not know
-
-Before 0.2.0 a `404` was thrown as `CustomerNotFoundException`; that class is deprecated and no longer thrown.
+- `updateOrderStatus` with an `order_number` the platform does not know (message `Order not found.`)
 
 ## `MethodNotAllowedException`
 

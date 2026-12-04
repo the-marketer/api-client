@@ -11,7 +11,7 @@ use TheMarketer\ApiClient\DTO\Transactionals\SendEmail;
 use TheMarketer\ApiClient\DTO\Transactionals\SendEmailsBulk;
 use TheMarketer\ApiClient\DTO\Transactionals\SendSms;
 use TheMarketer\ApiClient\Exception\ApiException;
-use TheMarketer\ApiClient\Exception\NotFoundException;
+use TheMarketer\ApiClient\Exception\CustomerNotFoundException;
 use TheMarketer\ApiClient\Exception\MethodNotAllowedException;
 use TheMarketer\ApiClient\Exception\UnauthorizedException;
 use TheMarketer\ApiClient\Exception\ValidationException;
@@ -23,7 +23,7 @@ class TransactionalsApi extends AbstractApi
      * @return array<string, mixed>
      *
      * @throws UnauthorizedException
-     * @throws NotFoundException
+     * @throws CustomerNotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -41,7 +41,7 @@ class TransactionalsApi extends AbstractApi
      * @return array<string, mixed>
      *
      * @throws UnauthorizedException
-     * @throws NotFoundException
+     * @throws CustomerNotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -75,7 +75,7 @@ class TransactionalsApi extends AbstractApi
      * @return array<string, mixed>
      *
      * @throws UnauthorizedException
-     * @throws NotFoundException
+     * @throws CustomerNotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException

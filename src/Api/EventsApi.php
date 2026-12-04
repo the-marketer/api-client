@@ -20,7 +20,7 @@ use TheMarketer\ApiClient\DTO\Events\ViewHomepageEvent;
 use TheMarketer\ApiClient\DTO\Events\ViewProductEvent;
 use TheMarketer\ApiClient\DTO\Events\WishlistEvent;
 use TheMarketer\ApiClient\Exception\ApiException;
-use TheMarketer\ApiClient\Exception\NotFoundException;
+use TheMarketer\ApiClient\Exception\CustomerNotFoundException;
 use TheMarketer\ApiClient\Exception\MethodNotAllowedException;
 use TheMarketer\ApiClient\Exception\UnauthorizedException;
 use TheMarketer\ApiClient\Exception\ValidationException;
@@ -32,7 +32,7 @@ class EventsApi extends AbstractApi
      * @return array<string, mixed>
      *
      * @throws UnauthorizedException
-     * @throws NotFoundException
+     * @throws CustomerNotFoundException
      * @throws MethodNotAllowedException
      * @throws ApiException
      * @throws ValidationException
@@ -75,7 +75,7 @@ class EventsApi extends AbstractApi
     {
         $dto = ViewCategoryEvent::validateAndCreate($payload);
 
-        return $this->context->tracking->post('/t/r', $dto->toApiPayload());
+        return $this->context->tracking->withGenericNotFound()->post('/t/r', $dto->toApiPayload());
     }
 
     /**
@@ -88,7 +88,7 @@ class EventsApi extends AbstractApi
     {
         $dto = OrderEvent::validateAndCreate($payload);
 
-        return $this->context->tracking->post('/t/r', $dto->toApiPayload());
+        return $this->context->tracking->withGenericNotFound()->post('/t/r', $dto->toApiPayload());
     }
 
     /**
@@ -99,7 +99,7 @@ class EventsApi extends AbstractApi
     {
         $dto = ViewHomepageEvent::validateAndCreate($payload);
 
-        return $this->context->tracking->post('/t/r', $dto->toApiPayload());
+        return $this->context->tracking->withGenericNotFound()->post('/t/r', $dto->toApiPayload());
     }
 
     /**

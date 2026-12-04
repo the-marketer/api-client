@@ -12,7 +12,7 @@ use GuzzleHttp\Psr7\Response;
 use NotificationService\Sdk\Internal\OrdersApi;
 use TheMarketer\ApiClient\Common\Config;
 use TheMarketer\ApiClient\DTO\Orders\SaveOrderProductLine;
-use TheMarketer\ApiClient\Exception\NotFoundException;
+use TheMarketer\ApiClient\Exception\CustomerNotFoundException;
 use TheMarketer\ApiClient\Exception\ValidationException;
 
 final class OrdersApiTest extends TestCase
@@ -75,7 +75,7 @@ final class OrdersApiTest extends TestCase
         $this->assertSame(1001, $body['order_number']);
     }
 
-    public function testUpdateOrderStatusThrowsNotFoundForAnUnknownOrder(): void
+    public function testUpdateOrderStatusThrowsCustomerNotFoundForAnUnknownOrder(): void
     {
         [$api] = $this->apiWithMockResponses(
             new Response(404, ['Content-Type' => 'application/json'], '{"message":"Order not found."}'),
@@ -84,7 +84,7 @@ final class OrdersApiTest extends TestCase
         try {
             $api->updateOrderStatus('NOPE-1', 'shipped');
             $this->fail('A 404 must throw.');
-        } catch (NotFoundException $e) {
+        } catch (CustomerNotFoundException $e) {
             $this->assertSame('Order not found.', $e->getMessage());
             $this->assertSame(404, $e->getCode());
         }

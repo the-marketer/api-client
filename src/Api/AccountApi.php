@@ -11,8 +11,8 @@ use TheMarketer\ApiClient\DTO\Account\AllowedDomain;
 use TheMarketer\ApiClient\DTO\Account\EmailSettings;
 use TheMarketer\ApiClient\DTO\Account\ShopifyWebhooks;
 use TheMarketer\ApiClient\Exception\ApiException;
-use TheMarketer\ApiClient\Exception\NotFoundException;
 use TheMarketer\ApiClient\Exception\MethodNotAllowedException;
+use TheMarketer\ApiClient\Exception\NotFoundException;
 use TheMarketer\ApiClient\Exception\UnauthorizedException;
 use TheMarketer\ApiClient\Exception\ValidationException;
 
@@ -42,7 +42,7 @@ class AccountApi extends AbstractApi
      */
     public function account(): array
     {
-        return $this->context->rest->get('/account');
+        return $this->context->rest->withGenericNotFound()->get('/account');
     }
 
     /**
@@ -60,7 +60,7 @@ class AccountApi extends AbstractApi
      */
     public function allowedDomains(): array
     {
-        return $this->context->rest->get('/allowed_domains');
+        return $this->context->rest->withGenericNotFound()->get('/allowed_domains');
     }
 
     /**
@@ -83,7 +83,7 @@ class AccountApi extends AbstractApi
     {
         $dto = AllowedDomain::validateAndCreate(['domain' => $domain]);
 
-        return $this->context->rest->post('/allowed_domains', $dto->toApiPayload());
+        return $this->context->rest->withGenericNotFound()->post('/allowed_domains', $dto->toApiPayload());
     }
 
     /**
@@ -104,7 +104,7 @@ class AccountApi extends AbstractApi
     {
         $dto = AllowedDomain::validateAndCreate(['domain' => $domain]);
 
-        return $this->context->rest->post('/allowed_domains/delete', $dto->toApiPayload());
+        return $this->context->rest->withGenericNotFound()->post('/allowed_domains/delete', $dto->toApiPayload());
     }
 
     /**
@@ -124,7 +124,7 @@ class AccountApi extends AbstractApi
      */
     public function accountReputation(): array
     {
-        return $this->context->rest->get('/dashboard/account-reputation');
+        return $this->context->rest->withGenericNotFound()->get('/dashboard/account-reputation');
     }
 
     /**
@@ -142,7 +142,7 @@ class AccountApi extends AbstractApi
      */
     public function productHealth(): array
     {
-        return $this->context->rest->get('/dashboard/product-health');
+        return $this->context->rest->withGenericNotFound()->get('/dashboard/product-health');
     }
 
     /**
@@ -166,7 +166,7 @@ class AccountApi extends AbstractApi
     {
         $dto = EmailSettings::validateAndCreate(['domain' => $domain]);
 
-        return $this->context->rest->get('/settings/email', $dto->toApiPayload());
+        return $this->context->rest->withGenericNotFound()->get('/settings/email', $dto->toApiPayload());
     }
 
     /**
@@ -185,7 +185,7 @@ class AccountApi extends AbstractApi
     public function validateDomain(): bool
     {
         try {
-            $this->context->rest->post('/validate-domain');
+            $this->context->rest->withGenericNotFound()->post('/validate-domain');
         } catch (ApiException $e) {
             if ($e->getCode() === self::VALIDATION_FAILED) {
                 return false;
@@ -270,6 +270,6 @@ class AccountApi extends AbstractApi
         $data['allow_http'] = str_starts_with(strtolower($this->context->config->restUrl()), 'http://');
         $dto = ShopifyWebhooks::validateAndCreate($data);
 
-        return $this->context->rest->post('/shopify_webhooks', $dto->toApiPayload());
+        return $this->context->rest->withGenericNotFound()->post('/shopify_webhooks', $dto->toApiPayload());
     }
 }
